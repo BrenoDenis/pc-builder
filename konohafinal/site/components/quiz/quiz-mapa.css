@@ -1,0 +1,199 @@
+/* ==========================================================================
+   Estilos isolados exclusivamente para o Mapa Ninja & Personagem Naruto (Aba Quiz)
+   Preserva integralmente a identidade visual de papel claro, tinta preta (#111)
+   e laranja Konoha (#ff6a13) sem alterar nenhuma outra tela da aplicação.
+   ========================================================================== */
+
+@keyframes naruto-respirar {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes naruto-corrida-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3.5px);
+  }
+}
+
+@keyframes naruto-perna-a {
+  0%, 100% {
+    transform: rotate(-36deg);
+  }
+  50% {
+    transform: rotate(40deg);
+  }
+}
+
+@keyframes naruto-perna-b {
+  0%, 100% {
+    transform: rotate(40deg);
+  }
+  50% {
+    transform: rotate(-36deg);
+  }
+}
+
+@keyframes naruto-fita-vento {
+  0%, 100% {
+    transform: rotate(-6deg) scaleX(1);
+  }
+  50% {
+    transform: rotate(8deg) scaleX(1.06);
+  }
+}
+
+@keyframes naruto-poeira {
+  0% {
+    opacity: 0.78;
+    transform: translate(0px, 0px) scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-18px, -7px) scale(1.35);
+  }
+}
+
+@keyframes naruto-velocidade {
+  0% {
+    opacity: 0.85;
+    transform: translateX(0px) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-16px) scaleX(0.6);
+  }
+}
+
+@keyframes naruto-comemorar {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  30% {
+    transform: translateY(-11px) scale(1.06);
+  }
+  55% {
+    transform: translateY(-2px) scale(0.98);
+  }
+  75% {
+    transform: translateY(-7px) scale(1.03);
+  }
+}
+
+@keyframes naruto-brilho-chakra {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(0.92) rotate(0deg);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.12) rotate(18deg);
+  }
+}
+
+@keyframes quiz-pulso-missao {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 106, 19, 0.45), 4px 4px 0 #111111;
+  }
+  50% {
+    box-shadow: 0 0 0 11px rgba(255, 106, 19, 0), 4px 4px 0 #111111;
+  }
+}
+
+@keyframes quiz-trilha-energia {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.naruto-idle {
+  animation: naruto-respirar 2.4s ease-in-out infinite;
+}
+
+.naruto-run-body {
+  animation: naruto-corrida-bob 0.26s ease-in-out infinite;
+}
+
+.naruto-leg-front {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+  animation: naruto-perna-a 0.28s linear infinite;
+}
+
+.naruto-leg-back {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+  animation: naruto-perna-b 0.28s linear infinite;
+}
+
+.naruto-headband-tail {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: naruto-fita-vento 0.24s ease-in-out infinite;
+}
+
+.naruto-headband-tail-idle {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: naruto-fita-vento 1.8s ease-in-out infinite;
+}
+
+.naruto-dust-1 {
+  animation: naruto-poeira 0.48s ease-out infinite;
+}
+
+.naruto-dust-2 {
+  animation: naruto-poeira 0.48s ease-out 0.22s infinite;
+}
+
+.naruto-speed-line-1 {
+  animation: naruto-velocidade 0.34s linear infinite;
+}
+
+.naruto-speed-line-2 {
+  animation: naruto-velocidade 0.34s linear 0.16s infinite;
+}
+
+.naruto-celebrate {
+  animation: naruto-comemorar 0.9s ease-in-out infinite;
+}
+
+.naruto-chakra-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: naruto-brilho-chakra 0.7s ease-in-out infinite;
+}
+
+.quiz-node-proxima {
+  animation: quiz-pulso-missao 2s ease-in-out infinite;
+}
+
+.quiz-path-ativo {
+  stroke-dasharray: 8 6;
+  animation: quiz-trilha-energia 1.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .naruto-idle,
+  .naruto-run-body,
+  .naruto-leg-front,
+  .naruto-leg-back,
+  .naruto-headband-tail,
+  .naruto-headband-tail-idle,
+  .naruto-dust-1,
+  .naruto-dust-2,
+  .naruto-speed-line-1,
+  .naruto-speed-line-2,
+  .naruto-celebrate,
+  .naruto-chakra-spark,
+  .quiz-node-proxima,
+  .quiz-path-ativo {
+    animation: none !important;
+  }
+}

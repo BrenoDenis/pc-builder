@@ -1,6 +1,10 @@
 'use client';
-import { useEffect, useRef, useState, useMemo } from 'react';
-import { TEMAS_ARQUITETURA } from '@/lib/konoha/quiz';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FASES_MAPA_QUIZ,
+  PERGUNTAS_ATIVAS_QUIZ,
+  type FaseMapaQuiz,
+} from '@/lib/konoha/quiz';
 import type { TemaQuiz } from '@/lib/konoha/tipos';
 import { useUsuario, abrirModalLogin } from '@/lib/auth';
 import {
@@ -12,30 +16,93 @@ import {
   calcularNivelEProgressoXP,
   XP_POR_ACERTO,
   type PatenteNinja,
-  tocarSomAcerto,
-  tocarSomErro,
-  tocarSomPatente,
   tocarSomSubirNivel,
-  somHabilitado,
-  alternarSom,
   limparHistoricoUsuario,
 } from '@/lib/konoha/quizProgresso';
+import {
+  alternarSomQuiz,
+  pararTodosOsSonsQuiz,
+  quizSomAtivo,
+  tocarSomAcertoNinja,
+  tocarSomConclusaoFase,
+  tocarSomEntradaQuiz,
+  tocarSomErroNinja,
+  tocarSomInicioMissao,
+} from '@/lib/konoha/quizAudio';
+import MapaProgressoNinja, {
+  type MovimentoNarutoPendente,
+} from '@/components/quiz/MapaProgressoNinja';
 import Confetti from '@/components/ui/Confetti';
 import Modal from '@/components/ui/Modal';
 
 const LETRAS = ['A', 'B', 'C', 'D'];
+const CHAVE_NARUTO_POS_PREFIXO = 'konoha_quiz_naruto_pos_';
 
+function obterChavePosicaoNaruto(email?: string | null): string {
+  const id = (email || 'visitante').trim().toLowerCase().replace(/[^a-z0-9@._-]/g, '_');
+  return `${CHAVE_NARUTO_POS_PREFIXO}${id}`;
+}
+
+function lerPosicaoNarutoSalva(email?: string | null): number | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(obterChavePosicaoNaruto(email));
+    if (raw === null) return null;
+    const n = Number(raw);
+    if (Number.isInteger(n) && n >= 0 && n < FASES_MAPA_QUIZ.length) {
+      return n;
+    }
+  } catch {
+    /* fallback silencioso */
+  }
+  return null;
+}
+
+function salvarPosicaoNaruto(email: string | null | undefined, indice: number): void {
+  if (typeof window === 'undefined') return;
+  const clamped = Math.max(0, Math.min(FASES_MAPA_QUIZ.length - 1, Math.floor(indice)));
+  try {
+    localStorage.setItem(obterChavePosicaoNaruto(email), String(clamped));
+  } catch {
+    /* storage indisponível */
+  }
+}
+
+function limparPosicaoNaruto(email?: string | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(obterChavePosicaoNaruto(email));
+  } catch {
+    /* segue */
+  }
+}
+
+function calcularIndiceProgressoAtual(temas: Record<string, unknown>): number {
+  const primeiraIncompleta = FASES_MAPA_QUIZ.findIndex((f) => !temas[f.id]);
+  return primeiraIncompleta === -1 ? FASES_MAPA_QUIZ.length - 1 : primeiraIncompleta;
+}
+
+/**
+ * Gera a Maratona utilizando EXCLUSIVAMENTE as 20 perguntas ativas do banco.
+ * As 35 perguntas reservadas nunca são sorteadas nem expostas.
+ */
 function gerarTemaMaratona(): TemaQuiz {
-  const todasPerguntas = TEMAS_ARQUITETURA.flatMap((t) =>
-    t.perguntas.map((p) => ({ ...p, temaOrigem: t.titulo }))
-  );
-  // Embaralha e seleciona 10 perguntas representativas
-  const embaralhadas = [...todasPerguntas].sort(() => Math.random() - 0.5).slice(0, 10);
+  const embaralhadas = [...PERGUNTAS_ATIVAS_QUIZ]
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 10)
+    .map((p) => ({
+      enunciado: p.enunciado,
+      alternativas: p.alternativas,
+      correta: p.correta,
+      explicacao: p.explicacao,
+    }));
+
   return {
     id: 'maratona-ranqueada',
     titulo: 'Desafio Ranqueado Geral (Maratona)',
     etiqueta: 'Modo Ranqueado',
-    descricao: '10 perguntas sorteadas de toda a arquitetura de computadores para testar seu conhecimento geral e conceder até 500 XP.',
+    descricao:
+      '10 perguntas sorteadas exclusivamente entre as questões ativas de arquitetura de computadores para testar seu conhecimento geral e conceder até 500 XP.',
     perguntas: embaralhadas,
   };
 }
@@ -45,10 +112,22 @@ function gerarTemaMaratona(): TemaQuiz {
 // ----------------------------------------------------
 function ArenaQuiz({
   tema,
+  faseMapa,
+  desbloqueiaProximaAoConcluir,
+  ehUltimaFaseDaJornada,
+  somAtivo,
+  aoAlternarSom,
   aoSair,
+  aoConcluirMissao,
 }: {
   tema: TemaQuiz;
-  aoSair: () => void;
+  faseMapa: FaseMapaQuiz | null;
+  desbloqueiaProximaAoConcluir: boolean;
+  ehUltimaFaseDaJornada: boolean;
+  somAtivo: boolean;
+  aoAlternarSom: () => void;
+  aoSair: (concluiuPartida: boolean) => void;
+  aoConcluirMissao?: () => void;
 }) {
   const usuario = useUsuario();
   const [indice, setIndice] = useState(0);
@@ -58,7 +137,6 @@ function ArenaQuiz({
   const [historicoRespostas, setHistoricoRespostas] = useState<
     { indicePergunta: number; escolha: number; correta: number; acertou: boolean }[]
   >([]);
-  const [somAtivo, setSomAtivo] = useState(true);
 
   // Anti-exploit: runId único para cada partida para não duplicar XP
   const runIdRef = useRef('run_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
@@ -77,24 +155,15 @@ function ArenaQuiz({
   const fim = indice >= total;
   const q = tema.perguntas[Math.min(indice, total - 1)];
 
-  useEffect(() => {
-    setSomAtivo(somHabilitado());
-  }, []);
-
-  const alternarMudo = () => {
-    const novo = alternarSom();
-    setSomAtivo(novo);
-  };
-
   const confirmar = () => {
     if (escolha === null || confirmada) return;
     setConfirmada(true);
     const correta = escolha === q.correta;
     if (correta) {
       setAcertos((a) => a + 1);
-      tocarSomAcerto();
+      tocarSomAcertoNinja();
     } else {
-      tocarSomErro();
+      tocarSomErroNinja();
     }
     setHistoricoRespostas((ant) => [
       ...ant,
@@ -109,6 +178,7 @@ function ArenaQuiz({
   };
 
   const reiniciar = () => {
+    tocarSomInicioMissao();
     setIndice(0);
     setEscolha(null);
     setConfirmada(false);
@@ -146,7 +216,7 @@ function ArenaQuiz({
 
   const patenteFinal = useMemo(() => calcularPatente(acertos, total), [acertos, total]);
 
-  // Ao chegar ao fim, concede XP e salva o progresso de forma persistente (anti-duplicação via runIdRef)
+  // Ao chegar ao fim, concede XP e salva o progresso pelo sistema existente (sem alterar regras de XP)
   useEffect(() => {
     if (fim && !salvoRef.current) {
       salvoRef.current = true;
@@ -175,23 +245,26 @@ function ArenaQuiz({
       if (res.subiuDeNivel) {
         tocarSomSubirNivel();
       } else {
-        tocarSomPatente(patenteFinal);
+        tocarSomConclusaoFase();
       }
+
+      aoConcluirMissao?.();
     }
-  }, [fim, patenteFinal, acertos, total, tema.id, tema.titulo, usuario]);
+  }, [fim, patenteFinal, acertos, total, tema.id, tema.titulo, usuario, aoConcluirMissao]);
 
   // ----------------------------------------------------
-  // TELA DE RESULTADO FINAL DO QUIZ (PATENTE NINJA & XP)
+  // TELA DE RESULTADO FINAL DA MISSÃO (PATENTE NINJA & XP)
   // ----------------------------------------------------
   if (fim) {
     const infoPatente = DADOS_PATENTES[patenteFinal];
     const pct = Math.round((acertos / total) * 100);
     const xpGanho = acertos * XP_POR_ACERTO;
     const infoNivelConta = calcularNivelEProgressoXP(resultadoPartida?.totalXpFinal || 0);
+    const proximaFase = faseMapa ? FASES_MAPA_QUIZ[faseMapa.numero] : null;
 
     return (
       <div ref={painel} className="cartao mx-auto max-w-[800px] scroll-mt-24 p-6 md:p-9 relative overflow-hidden">
-        {(patenteFinal === 'HOKAGE' || resultadoPartida?.subiuDeNivel) && <Confetti />}
+        {(patenteFinal === 'HOKAGE' || resultadoPartida?.subiuDeNivel || ehUltimaFaseDaJornada) && <Confetti />}
 
         {/* Notificação especial caso tenha subido de nível */}
         {resultadoPartida?.subiuDeNivel && (
@@ -204,6 +277,35 @@ function ArenaQuiz({
                 Nova Patente Ninja: {infoNivelConta.dadosPatente.emoji} {infoNivelConta.dadosPatente.nome} (Nível {infoNivelConta.nivel})
               </p>
             </div>
+          </div>
+        )}
+
+        {/* Confirmação de Missão Concluída & Desbloqueio no Mapa */}
+        {faseMapa && (
+          <div className="mb-5 rounded-2xl border-[1.5px] border-[#111] bg-[#fff7f0] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-[3px_3px_0_var(--violet)]">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#111] bg-[#ff6a13] text-[1.25rem]">
+                {faseMapa.icone}
+              </span>
+              <div className="min-w-0">
+                <p className="mono text-[0.7rem] font-black uppercase tracking-wider text-[#b13a0a]">
+                  ✓ Missão Concluída · Fase {String(faseMapa.numero).padStart(2, '0')}/12
+                </p>
+                <p className="text-[0.95rem] font-extrabold text-[var(--fg)] truncate">
+                  {faseMapa.nomeMissao} — {faseMapa.temaHardware}
+                </p>
+              </div>
+            </div>
+            {desbloqueiaProximaAoConcluir && proximaFase && (
+              <span className="rounded-full border border-emerald-400 bg-emerald-50 px-3 py-1 text-[0.75rem] font-extrabold text-emerald-800">
+                🔓 Fase {String(proximaFase.numero).padStart(2, '0')} desbloqueada!
+              </span>
+            )}
+            {ehUltimaFaseDaJornada && (
+              <span className="rounded-full border border-[#111] bg-[#ff6a13] px-3 py-1 text-[0.75rem] font-extrabold text-[#111]">
+                🔥 Jornada 12/12 Concluída!
+              </span>
+            )}
           </div>
         )}
 
@@ -356,8 +458,16 @@ function ArenaQuiz({
           <button type="button" className="btn btn-secundario" onClick={reiniciar}>
             Refazer este tema
           </button>
-          <button type="button" className="btn btn-primario" onClick={aoSair}>
-            Escolher outro tema
+          <button
+            type="button"
+            className="btn btn-primario"
+            onClick={() => aoSair(true)}
+          >
+            {desbloqueiaProximaAoConcluir && proximaFase
+              ? `Avançar no Mapa com Naruto →`
+              : ehUltimaFaseDaJornada
+              ? '🔥 Ver Conclusão da Jornada →'
+              : 'Voltar ao Mapa Ninja'}
           </button>
         </div>
       </div>
@@ -382,14 +492,15 @@ function ArenaQuiz({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={alternarMudo}
+            onClick={aoAlternarSom}
+            aria-pressed={somAtivo}
             className="rounded-lg border border-[var(--line)] bg-[var(--ink)] px-2.5 py-1.5 text-[0.82rem] font-semibold text-[var(--fg2)] hover:border-[var(--fg)] transition"
-            title={somAtivo ? 'Desativar som do quiz' : 'Ativar som do quiz'}
+            title={somAtivo ? 'Desativar efeitos sonoros do quiz' : 'Ativar efeitos sonoros do quiz'}
           >
             {somAtivo ? '🔊 Som Ativo' : '🔇 Mudo'}
           </button>
-          <button type="button" className="btn btn-secundario btn-pequeno" onClick={aoSair}>
-            ← Sair
+          <button type="button" className="btn btn-secundario btn-pequeno" onClick={() => aoSair(false)}>
+            ← Voltar ao Mapa
           </button>
         </div>
       </div>
@@ -530,21 +641,169 @@ function ArenaQuiz({
 export default function Quiz() {
   const usuario = useUsuario();
   const progresso = useProgressoQuiz(usuario?.email);
+
   const [temaAtivo, setTemaAtivo] = useState<TemaQuiz | null>(null);
+  const [faseMapaAtiva, setFaseMapaAtiva] = useState<FaseMapaQuiz | null>(null);
+  const [faseAtivaEraNova, setFaseAtivaEraNova] = useState(false);
+
   const [modalHistoricoAberto, setModalHistoricoAberto] = useState(false);
   const [modalRegrasAberto, setModalRegrasAberto] = useState(false);
+  const [modalJornadaConcluida, setModalJornadaConcluida] = useState(false);
+
+  const [somAtivo, setSomAtivo] = useState(true);
+  const [narutoIndice, setNarutoIndice] = useState(0);
+  const [movimentoPendente, setMovimentoPendente] = useState<MovimentoNarutoPendente | null>(null);
+  const [celebracaoFinalPendente, setCelebracaoFinalPendente] = useState(false);
+
+  const somEntradaTocadoRef = useRef(false);
+  const quizWrapperRef = useRef<HTMLDivElement | null>(null);
 
   const infoNivel = useMemo(
     () => calcularNivelEProgressoXP(progresso.totalXp),
     [progresso.totalXp]
   );
 
+  const totalFasesConcluidas = useMemo(
+    () => FASES_MAPA_QUIZ.filter((f) => Boolean(progresso.temas[f.id])).length,
+    [progresso]
+  );
+
+  // Sincroniza preferência inicial de áudio e limpa áudio ao desmontar
+  useEffect(() => {
+    setSomAtivo(quizSomAtivo());
+    return () => {
+      pararTodosOsSonsQuiz();
+    };
+  }, []);
+
+  // Ambientação ninja curta ao entrar no Quiz (respeita política de autoplay dos navegadores)
+  useEffect(() => {
+    if (somEntradaTocadoRef.current) return;
+    const tocou = tocarSomEntradaQuiz();
+    if (tocou) {
+      somEntradaTocadoRef.current = true;
+      return;
+    }
+
+    const onPrimeiraInteracao = () => {
+      if (somEntradaTocadoRef.current) return;
+      somEntradaTocadoRef.current = true;
+      tocarSomEntradaQuiz();
+    };
+
+    const el = quizWrapperRef.current;
+    if (!el) return;
+    el.addEventListener('pointerdown', onPrimeiraInteracao, { once: true });
+    return () => {
+      el.removeEventListener('pointerdown', onPrimeiraInteracao);
+    };
+  }, []);
+
+  // Carrega e sincroniza a posição persistente do Naruto conforme progresso salvo (nunca volta atrás)
+  useEffect(() => {
+    // Não sobrescreve a posição enquanto há corrida em curso ou partida de fase nova aberta
+    if (movimentoPendente || (temaAtivo && faseAtivaEraNova)) return;
+
+    const indicePorProgresso = calcularIndiceProgressoAtual(progresso.temas);
+    const salvo = lerPosicaoNarutoSalva(usuario?.email);
+
+    if (totalFasesConcluidas === 0) {
+      setNarutoIndice(0);
+      salvarPosicaoNaruto(usuario?.email, 0);
+      return;
+    }
+
+    const melhorIndice = Math.max(indicePorProgresso, salvo ?? 0);
+    const clamped = Math.max(0, Math.min(FASES_MAPA_QUIZ.length - 1, melhorIndice));
+    setNarutoIndice(clamped);
+    salvarPosicaoNaruto(usuario?.email, clamped);
+  }, [usuario?.email, progresso, totalFasesConcluidas, movimentoPendente, temaAtivo, faseAtivaEraNova]);
+
+  const handleAlternarSom = useCallback(() => {
+    const novo = alternarSomQuiz();
+    setSomAtivo(novo);
+  }, []);
+
   const iniciarMaratona = () => {
+    tocarSomInicioMissao();
+    setFaseMapaAtiva(null);
+    setFaseAtivaEraNova(false);
     setTemaAtivo(gerarTemaMaratona());
   };
 
+  const iniciarFaseDoMapa = (fase: FaseMapaQuiz) => {
+    const jaConcluida = Boolean(progresso.temas[fase.id]);
+    tocarSomInicioMissao();
+    setFaseMapaAtiva(fase);
+    setFaseAtivaEraNova(!jaConcluida);
+    setTemaAtivo(fase);
+  };
+
+  const handleSairDaArena = (concluiuPartida: boolean) => {
+    const faseConcluida = faseMapaAtiva;
+    const eraNova = faseAtivaEraNova;
+
+    setTemaAtivo(null);
+    setFaseMapaAtiva(null);
+    setFaseAtivaEraNova(false);
+
+    if (!concluiuPartida || !faseConcluida) return;
+
+    const idxFase = faseConcluida.numero - 1;
+
+    // Caso o jogador tenha acabado de concluir a fase 12 (todas as 12 concluídas)
+    const concluidasAgora = FASES_MAPA_QUIZ.filter(
+      (f) => f.id === faseConcluida.id || Boolean(progresso.temas[f.id])
+    ).length;
+
+    if (idxFase === FASES_MAPA_QUIZ.length - 1 && concluidasAgora === FASES_MAPA_QUIZ.length && eraNova) {
+      setNarutoIndice(FASES_MAPA_QUIZ.length - 1);
+      salvarPosicaoNaruto(usuario?.email, FASES_MAPA_QUIZ.length - 1);
+      setCelebracaoFinalPendente(true);
+      setModalJornadaConcluida(true);
+      return;
+    }
+
+    // Se concluiu a fase na fronteira do mapa, Naruto corre pelo caminho até a próxima missão!
+    // Caso tenha refeito uma fase anterior já concluída, Naruto NÃO volta para trás.
+    if (eraNova && idxFase >= narutoIndice && idxFase < FASES_MAPA_QUIZ.length - 1) {
+      const origem = Math.max(0, Math.min(idxFase, narutoIndice));
+      const destino = Math.min(FASES_MAPA_QUIZ.length - 1, idxFase + 1);
+      setMovimentoPendente({
+        origemIdx: origem,
+        destinoIdx: destino,
+        id: Date.now(),
+      });
+    }
+  };
+
+  const handleConcluirAnimacaoNaruto = useCallback(
+    (novoIndice: number) => {
+      const clamped = Math.max(0, Math.min(FASES_MAPA_QUIZ.length - 1, novoIndice));
+      setNarutoIndice((atual) => {
+        const finalIdx = Math.max(atual, clamped);
+        salvarPosicaoNaruto(usuario?.email, finalIdx);
+        return finalIdx;
+      });
+      setMovimentoPendente(null);
+      setCelebracaoFinalPendente(false);
+    },
+    [usuario?.email]
+  );
+
+  const desbloqueiaProxima = Boolean(
+    faseMapaAtiva &&
+      faseAtivaEraNova &&
+      faseMapaAtiva.numero - 1 >= narutoIndice &&
+      faseMapaAtiva.numero < FASES_MAPA_QUIZ.length
+  );
+
+  const ehUltimaFaseNova = Boolean(
+    faseMapaAtiva && faseAtivaEraNova && faseMapaAtiva.numero === FASES_MAPA_QUIZ.length
+  );
+
   return (
-    <div className="gutter tela">
+    <div ref={quizWrapperRef} className="gutter tela">
       <div className="mx-auto max-w-[1180px]">
         {/* Título & Banner do Jogo */}
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -554,30 +813,53 @@ export default function Quiz() {
             </span>
             <h1 className="titulo-tela mt-1">Quiz Ninja de Hardware</h1>
             <p className="subtitulo-tela">
-              Acumule pontos de experiência (XP) com cada resposta certa para subir de nível e ascender pelas patentes ninja: de <strong>Estudante da Academia</strong> até o posto supremo de <strong>Hokage 🔥</strong>!
+              Percorra o mapa ninja de 12 fases com Naruto, acumule pontos de experiência (XP) a cada resposta certa e ascenda pelas patentes: de{' '}
+              <strong>Estudante da Academia</strong> até <strong>Hokage 🔥</strong>!
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Controle discreto de áudio exclusivo da aba Quiz */}
+            <button
+              type="button"
+              onClick={handleAlternarSom}
+              aria-pressed={somAtivo}
+              data-testid="botao-audio-quiz"
+              className={`btn btn-pequeno ${somAtivo ? 'btn-secundario' : 'btn-secundario opacity-80'}`}
+              title={somAtivo ? 'Desativar efeitos sonoros do Quiz' : 'Ativar efeitos sonoros do Quiz'}
+            >
+              <span>{somAtivo ? '🔊' : '🔇'}</span>
+              <span>{somAtivo ? 'Áudio Ativado' : 'Áudio Desativado'}</span>
+            </button>
             <button
               type="button"
               onClick={() => setModalRegrasAberto(true)}
               className="btn btn-secundario btn-pequeno"
             >
-              📜 Sistema de Patentes & XP
+              📜 Patentes &amp; XP
             </button>
             <button
               type="button"
               onClick={() => setModalHistoricoAberto(true)}
               className="btn btn-secundario btn-pequeno"
             >
-              📖 Histórico Ninja ({progresso.historico.length})
+              📖 Histórico ({progresso.historico.length})
             </button>
+            {totalFasesConcluidas === FASES_MAPA_QUIZ.length && (
+              <button
+                type="button"
+                onClick={() => setModalJornadaConcluida(true)}
+                className="btn btn-primario btn-pequeno"
+              >
+                🏆 Jornada 12/12
+              </button>
+            )}
           </div>
         </div>
 
         {/* ==================================================== */}
         {/* PAINEL DO JOGADOR: NÍVEL, PATENTE, XP E BARRA DE PROGRESSO */}
+        {/* (SISTEMA DE XP ORIGINAL PRESERVADO INTEGRALMENTE) */}
         {/* ==================================================== */}
         <div className="mt-6 rounded-2xl border border-[var(--line)] bg-white p-5 md:p-6 shadow-sm">
           {usuario ? (
@@ -675,7 +957,9 @@ export default function Quiz() {
                     ) : (
                       <>
                         Faltam <strong className="text-[var(--fg)]">{infoNivel.xpFaltaProximo} XP</strong> para subir para o{' '}
-                        <strong>Nível {infoNivel.nivel + 1} ({NIVEIS_NINJA[infoNivel.nivel]?.nome} {NIVEIS_NINJA[infoNivel.nivel]?.emoji})</strong>
+                        <strong>
+                          Nível {infoNivel.nivel + 1} ({NIVEIS_NINJA[infoNivel.nivel]?.nome} {NIVEIS_NINJA[infoNivel.nivel]?.emoji})
+                        </strong>
                       </>
                     )}
                   </span>
@@ -751,7 +1035,14 @@ export default function Quiz() {
 
                 <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[0.78rem] text-[var(--muted)]">
                   <span>
-                    Faltam <strong className="text-[var(--fg)]">{infoNivel.xpFaltaProximo} XP</strong> para o Nível {infoNivel.nivel + 1} ({NIVEIS_NINJA[infoNivel.nivel]?.nome})
+                    {infoNivel.isMaximo ? (
+                      <strong className="text-red-600">🔥 Patente Suprema de Konoha! Você é o Hokage!</strong>
+                    ) : (
+                      <>
+                        Faltam <strong className="text-[var(--fg)]">{infoNivel.xpFaltaProximo} XP</strong> para o Nível {infoNivel.nivel + 1} (
+                        {NIVEIS_NINJA[infoNivel.nivel]?.nome})
+                      </>
+                    )}
                   </span>
                   <span className="font-mono font-bold text-[var(--fg)]">{infoNivel.porcentagemBarra}%</span>
                 </div>
@@ -769,13 +1060,13 @@ export default function Quiz() {
               <span className="px-2.5 py-0.5 rounded-full bg-[var(--violet)] text-white text-[0.75rem] font-black uppercase">
                 Grande Exame Ninja
               </span>
-              <span className="text-[0.82rem] font-semibold text-[var(--muted)]">10 perguntas aleatórias · Até +500 XP</span>
+              <span className="text-[0.82rem] font-semibold text-[var(--muted)]">10 perguntas ativas · Até +500 XP</span>
             </div>
             <h3 className="text-[1.25rem] font-black mt-1 text-[var(--fg)]">
               Maratona Konoha: Desafio Geral de Arquitetura
             </h3>
             <p className="text-[0.9rem] text-[var(--fg2)] mt-0.5 max-w-[650px]">
-              Um teste completo sorteado de todos os 12 temas de hardware. Ganhe até +500 XP de uma vez para subir rápido para Jōnin, ANBU e Hokage!
+              Um teste completo sorteado exclusivamente entre as questões ativas das 12 fases de hardware. Ganhe até +500 XP de uma vez para subir rápido de patente!
             </p>
           </div>
           <button
@@ -788,90 +1079,102 @@ export default function Quiz() {
         </div>
 
         {/* ==================================================== */}
-        {/* ÁREA DE JOGO / SELEÇÃO DE TEMAS */}
+        {/* ÁREA DE JOGO / MAPA VISUAL DE PROGRESSÃO NINJA (12 FASES) */}
         {/* ==================================================== */}
         <div className="mt-8">
           {temaAtivo ? (
-            <ArenaQuiz key={temaAtivo.id} tema={temaAtivo} aoSair={() => setTemaAtivo(null)} />
+            <ArenaQuiz
+              key={temaAtivo.id}
+              tema={temaAtivo}
+              faseMapa={faseMapaAtiva}
+              desbloqueiaProximaAoConcluir={desbloqueiaProxima}
+              ehUltimaFaseDaJornada={ehUltimaFaseNova}
+              somAtivo={somAtivo}
+              aoAlternarSom={handleAlternarSom}
+              aoSair={handleSairDaArena}
+            />
           ) : (
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-[1.15rem] font-black text-[var(--fg)]">
-                  Temas de Treinamento Ninja (3 perguntas · até +150 XP cada)
-                </h2>
-                <span className="text-[0.82rem] text-[var(--muted)]">
-                  {Object.keys(progresso.temas).length} de {TEMAS_ARQUITETURA.length} temas concluídos
-                </span>
-              </div>
-
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {TEMAS_ARQUITETURA.map((t, i) => {
-                  const statusTema = progresso.temas[t.id];
-                  const patente = statusTema?.melhorPatente;
-                  const dadosP = patente ? DADOS_PATENTES[patente] : null;
-
-                  return (
-                    <li key={t.id}>
-                      <button
-                        type="button"
-                        onClick={() => setTemaAtivo(t)}
-                        className={`cartao neon-hover group flex h-full min-h-[160px] w-full flex-col p-4 text-left border transition-all ${
-                          patente === 'HOKAGE'
-                            ? 'border-[#ef4444] bg-[#fef2f2]/40 shadow-sm'
-                            : patente === 'CHUNIN' || patente === 'JONIN'
-                            ? 'border-[#3b82f6] bg-[#eff6ff]/40'
-                            : patente
-                            ? 'border-[var(--line)] bg-[#fafafa]'
-                            : 'border-[var(--line)] bg-white hover:border-[var(--violet)]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between w-full">
-                          <span className="tnum text-[0.78rem] font-bold text-[var(--lilac)]">
-                            {String(i + 1).padStart(2, '0')}
-                          </span>
-                          {dadosP ? (
-                            <span
-                              className="px-2 py-0.5 rounded-full text-[0.72rem] font-black uppercase inline-flex items-center gap-1 border"
-                              style={{
-                                borderColor: dadosP.borderCor,
-                                color: dadosP.borderCor,
-                                backgroundColor: 'white',
-                              }}
-                            >
-                              <span>{dadosP.emoji}</span>
-                              <span>{dadosP.nome}</span>
-                              <span className="font-mono text-[0.68rem] font-semibold text-[var(--muted)]">
-                                ({statusTema.melhorAcertos}/{statusTema.totalPerguntas})
-                              </span>
-                            </span>
-                          ) : (
-                            <span className="text-[0.72rem] font-semibold text-[var(--muted)]">
-                              +150 XP
-                            </span>
-                          )}
-                        </div>
-
-                        <span className="mt-2 text-[1rem] font-bold leading-snug group-hover:text-[var(--violet)] transition">
-                          {t.titulo}
-                        </span>
-
-                        <p className="mt-1 text-[0.8rem] text-[var(--muted)] line-clamp-2 leading-relaxed">
-                          {t.descricao}
-                        </p>
-
-                        <div className="mt-auto pt-3 flex items-center justify-between text-[0.8rem] font-semibold text-[var(--muted)] border-t border-[var(--line)]/60">
-                          <span>{t.perguntas.length} questões</span>
-                          <span className="group-hover:translate-x-1 transition text-[var(--violet)]">Jogar →</span>
-                        </div>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            <MapaProgressoNinja
+              fases={FASES_MAPA_QUIZ}
+              progresso={progresso}
+              narutoIndiceSalvo={narutoIndice}
+              movimentoPendente={movimentoPendente}
+              celebracaoFinalPendente={celebracaoFinalPendente}
+              aoConcluirAnimacaoNaruto={handleConcluirAnimacaoNaruto}
+              aoIniciarFase={iniciarFaseDoMapa}
+            />
           )}
         </div>
       </div>
+
+      {/* ==================================================== */}
+      {/* MODAL ESPECIAL: CONCLUSÃO DA JORNADA DE 12 FASES */}
+      {/* ==================================================== */}
+      <Modal
+        aberto={modalJornadaConcluida}
+        aoFechar={() => setModalJornadaConcluida(false)}
+        titulo="Jornada Ninja de Konoha Concluída!"
+      >
+        <div className="relative space-y-4 text-center">
+          <Confetti />
+          <div className="inline-flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-[#111] bg-[#ff6a13] text-[2.6rem] shadow-[4px_4px_0_#111]">
+            🔥
+          </div>
+          <div>
+            <span className="eyebrow">12 de 12 Missões Concluídas</span>
+            <h3 className="display mt-1 text-[1.45rem] font-black text-[var(--fg)]">
+              Mestre Shinobi de Hardware!
+            </h3>
+            <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--fg2)]">
+              Parabéns! Você acompanhou Naruto desde a <strong>Academia Ninja</strong> até o{' '}
+              <strong>Monumento dos Hokages</strong>, concluindo todas as 12 fases da jornada. Todo o seu progresso e XP permanecem salvos.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--ink)] p-3.5">
+            <div>
+              <p className="mono text-[0.68rem] uppercase text-[var(--muted)]">Fases</p>
+              <p className="text-[1.15rem] font-black text-emerald-700">12 / 12</p>
+            </div>
+            <div className="border-x border-[var(--line)]">
+              <p className="mono text-[0.68rem] uppercase text-[var(--muted)]">XP Total</p>
+              <p className="text-[1.15rem] font-black text-[#b13a0a]">
+                {infoNivel.xpAtual.toLocaleString('pt-BR')}
+              </p>
+            </div>
+            <div>
+              <p className="mono text-[0.68rem] uppercase text-[var(--muted)]">Patente</p>
+              <p className="text-[1rem] font-black text-[var(--fg)]">
+                {infoNivel.dadosPatente.emoji} {infoNivel.dadosPatente.nome}
+              </p>
+            </div>
+          </div>
+
+          <p className="text-[0.82rem] text-[var(--muted)]">
+            Você pode refazer qualquer missão no mapa para melhorar sua patente ou desafiar a Maratona Geral para acumular ainda mais XP!
+          </p>
+
+          <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setModalJornadaConcluida(false)}
+              className="btn btn-secundario btn-pequeno"
+            >
+              Continuar no Mapa
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setModalJornadaConcluida(false);
+                iniciarMaratona();
+              }}
+              className="btn btn-primario btn-pequeno"
+            >
+              🔥 Encarar Maratona (+500 XP)
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* ==================================================== */}
       {/* MODAL: HISTÓRICO DE PARTIDAS E XP */}
@@ -897,7 +1200,7 @@ export default function Quiz() {
             <div className="rounded-xl border border-[var(--line)] bg-[var(--ink)] p-8 text-center text-[var(--muted)]">
               <p className="text-[1.5rem]">🍃</p>
               <p className="mt-2 font-semibold">Nenhum exame ninja registrado ainda.</p>
-              <p className="text-[0.82rem] mt-1">Conclua um tema ou a Maratona para acumular XP e subir de patente!</p>
+              <p className="text-[0.82rem] mt-1">Conclua uma missão no mapa ou a Maratona para acumular XP e subir de patente!</p>
             </div>
           ) : (
             <div className="max-h-[380px] overflow-y-auto space-y-2.5 pr-1">
@@ -947,6 +1250,9 @@ export default function Quiz() {
                 onClick={() => {
                   if (confirm('Tem certeza que deseja zerar o histórico deste perfil?')) {
                     limparHistoricoUsuario(usuario?.email);
+                    limparPosicaoNaruto(usuario?.email);
+                    setNarutoIndice(0);
+                    setMovimentoPendente(null);
                   }
                 }}
                 className="text-[0.82rem] text-rose-600 hover:underline font-semibold"
