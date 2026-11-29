@@ -3,9 +3,9 @@ import { quantidadeEscolhida, useMontagem } from '@/lib/montagem';
 
 const CAMINHOS = [
   {
-    href: '#aprender',
-    titulo: 'Aprender as peças',
-    texto: 'Um PC em 3D se desmonta enquanto você rola. Cada peça explicada com analogias do dia a dia.',
+    href: '#aprendizado',
+    titulo: 'Central de Aprendizado',
+    texto: 'Desmonte um PC em 3D, teste seu conhecimento no Quiz e conserte falhas reais no Mini-game Operação Gabinete.',
     icone: (
       <>
         <path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4Z" />
@@ -62,7 +62,7 @@ const CAMINHOS = [
   },
   {
     href: '#equipe',
-    titulo: 'Sobre a equipe',
+    titulo: 'Sobre o Projeto',
     texto: 'Conheça os acadêmicos de Engenharia de Software responsáveis pelo projeto.',
     icone: (
       <>
@@ -94,8 +94,8 @@ export default function Inicio() {
               <a href="#montar" className="btn btn-primario">
                 {qtd > 0 ? `Continuar minha montagem (${qtd}/8)` : 'Montar meu PC'} <span aria-hidden>→</span>
               </a>
-              <a href="#aprender" className="btn btn-secundario">
-                Entender as peças primeiro
+              <a href="#aprendizado" className="btn btn-secundario">
+                Ir para Central de Aprendizado
               </a>
             </div>
           </div>

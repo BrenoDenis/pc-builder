@@ -1,4 +1,4 @@
-import { TELAS } from '@/lib/rotas';
+import { MENU } from './Nav';
 
 export default function Footer() {
   return (
@@ -13,8 +13,8 @@ export default function Footer() {
           </p>
         </div>
         <nav aria-label="Rodapé">
-          <ul className="grid grid-cols-2 gap-x-8 gap-y-1 sm:grid-cols-4">
-            {TELAS.filter((t) => t.id !== 'prontos').map((t) => (
+          <ul className="grid grid-cols-2 gap-x-8 gap-y-1 sm:grid-cols-3">
+            {MENU.map((t) => (
               <li key={t.id}>
                 <a href={`#${t.id}`} className="inline-flex min-h-[40px] items-center text-[0.9rem] text-[var(--fg2)] hover:text-[var(--lilac)]">
                   {t.rotulo}

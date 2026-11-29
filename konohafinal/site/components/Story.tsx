@@ -9,8 +9,9 @@ import { PARTS } from '@/lib/parts';
  * Narrativa guiada pela rolagem. Cada ScrollTrigger escreve no estado da cena:
  *  hero → explode (0→1) → parts (uma peça por vez) → away (cena esmaece) → summary (1→0, rótulos)
  */
-export default function Story() {
+export default function Story({ ativo = true }: { ativo?: boolean }) {
   useLayoutEffect(() => {
+    if (!ativo) return;
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       const bar = document.getElementById('explode-bar');
@@ -98,9 +99,10 @@ export default function Story() {
           setScene({ phase: 'away', active: -1 });
         },
       });
+      ScrollTrigger.refresh();
     });
     return () => ctx.revert();
-  }, []);
+  }, [ativo]);
   return null;
 }
 

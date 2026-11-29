@@ -9,7 +9,7 @@ export default function Equipe() {
           <span className="mono text-[0.75rem] font-bold uppercase tracking-[0.2em] text-[var(--violet)]">
             Projeto Acadêmico · Engenharia de Software
           </span>
-          <h1 className="titulo-tela mt-1">Sobre a equipe</h1>
+          <h1 className="titulo-tela mt-1">Sobre o Projeto</h1>
           <p className="subtitulo-tela">
             O <strong>Konoha Hardware</strong> foi idealizado e construído por estudantes de Engenharia de Software como uma plataforma educacional para democratizar o entendimento da Arquitetura da Computação e simplificar a montagem de computadores com compatibilidade 100% verificada.
           </p>

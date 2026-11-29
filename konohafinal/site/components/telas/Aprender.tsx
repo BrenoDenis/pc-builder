@@ -10,11 +10,13 @@ import Summary from '@/components/sections/Summary';
 import { PARTS } from '@/lib/parts';
 
 /** "Anatomia do PC": a narrativa 3D. O PC se desmonta com a rolagem e cada peça é explicada. */
-export default function Aprender() {
+export default function Aprender({ ativo = true }: { ativo?: boolean }) {
   return (
     <>
-      <SceneLayer />
-      <Story />
+      <div className={ativo ? '' : 'invisible pointer-events-none'} aria-hidden={!ativo}>
+        <SceneLayer />
+      </div>
+      <Story ativo={ativo} />
       <div className="relative z-10">
         <Hero />
         <ExplodeIntro />

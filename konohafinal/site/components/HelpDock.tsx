@@ -14,6 +14,11 @@ const PASSOS: Record<Tela, [string, string][]> = {
     ['Use a busca do topo', 'Ela encontra peças do catálogo e termos do glossário ao mesmo tempo.'],
     ['Seu progresso fica salvo', 'A montagem é guardada neste navegador. O número ao lado de "Montar PC" mostra quantas peças você já escolheu.'],
   ],
+  aprendizado: [
+    ['Central de Aprendizado', 'Escolha entre Desmonte e Aprenda (3D), Quiz de Hardware e Mini-game Operação Gabinete.'],
+    ['Navegação sem perder progresso', 'Use a barra secundária no topo para alternar entre as três atividades sem reiniciar nada.'],
+    ['Suba de patente em Konoha', 'Acumule XP e K-Coins no Quiz e no Mini-game para evoluir de Estudante até Hokage.'],
+  ],
   aprender: [
     ['Role a página', 'O PC se desmonta sozinho. Cada peça aparece com analogia, função, especificações e dica de compra.'],
     ['Pule quando quiser', 'Use a trilha à direita (ou as setas ← →) para ir de uma peça a outra, ou "Pular peças".'],

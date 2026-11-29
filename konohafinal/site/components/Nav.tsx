@@ -3,21 +3,18 @@ import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { PARTS } from '@/lib/parts';
 import { useSceneState } from '@/lib/store';
-import { TELAS, useRota, type Tela } from '@/lib/rotas';
+import { ehTelaAprendizado, TELAS, useRota, type Tela } from '@/lib/rotas';
 import { useFocusTrap } from '@/lib/useFocusTrap';
 import { quantidadeEscolhida, useMontagem } from '@/lib/montagem';
 import BuscaGlobal from './BuscaGlobal';
 import LoginGoogle from './LoginGoogle';
 
-const MENU: { id: Tela; rotulo: string }[] = [
-  { id: 'aprender', rotulo: 'Aprender' },
-  { id: 'montar', rotulo: 'Monte seu PC' },
+export const MENU: { id: Tela; rotulo: string }[] = [
+  { id: 'inicio', rotulo: 'Início' },
   { id: 'gamer', rotulo: 'PC Gamer' },
   { id: 'trabalho', rotulo: 'PC Trabalho' },
-  { id: 'quiz', rotulo: 'Quiz' },
-  { id: 'jogo', rotulo: '🎮 Mini-Game' },
-  { id: 'duvidas', rotulo: 'Dúvidas' },
-  { id: 'equipe', rotulo: 'Sobre a equipe' },
+  { id: 'aprendizado', rotulo: 'Aprendizado' },
+  { id: 'equipe', rotulo: 'Sobre o Projeto' },
 ];
 
 function Marca() {
@@ -119,9 +116,10 @@ export default function Nav() {
           <Marca />
 
           <nav aria-label="Seções do site" className="ml-2 hidden gap-0.5 lg:flex xl:ml-4">
-            {MENU.map((t) => (
-              <LinkTela key={t.id} id={t.id} rotulo={t.rotulo} atual={tela === t.id} />
-            ))}
+            {MENU.map((t) => {
+              const ativo = t.id === 'aprendizado' ? ehTelaAprendizado(tela) : tela === t.id;
+              return <LinkTela key={t.id} id={t.id} rotulo={t.rotulo} atual={ativo} />;
+            })}
           </nav>
 
           <div className="ml-auto hidden items-center gap-2 lg:flex">
@@ -172,9 +170,10 @@ export default function Nav() {
               <BuscaGlobal id="busca-menu" aoConcluir={() => setMenu(false)} />
             </div>
             <nav aria-label="Seções do site" className="mt-6">
-              {TELAS.filter((t) => t.id !== 'prontos').map((t) => (
-                <LinkTela key={t.id} id={t.id} rotulo={t.rotulo} atual={tela === t.id} aoClicar={() => setMenu(false)} grande />
-              ))}
+              {MENU.map((t) => {
+                const ativo = t.id === 'aprendizado' ? ehTelaAprendizado(tela) : tela === t.id;
+                return <LinkTela key={t.id} id={t.id} rotulo={t.rotulo} atual={ativo} aoClicar={() => setMenu(false)} grande />;
+              })}
             </nav>
             <div className="mt-6">
               <LoginGoogle />

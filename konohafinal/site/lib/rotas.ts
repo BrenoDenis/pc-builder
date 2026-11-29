@@ -8,24 +8,43 @@
  */
 import { useEffect, useSyncExternalStore } from 'react';
 
-export type Tela = 'inicio' | 'aprender' | 'montar' | 'gamer' | 'trabalho' | 'prontos' | 'quiz' | 'duvidas' | 'equipe' | 'jogo';
+export type Tela =
+  | 'inicio'
+  | 'aprendizado'
+  | 'aprender'
+  | 'montar'
+  | 'gamer'
+  | 'trabalho'
+  | 'prontos'
+  | 'quiz'
+  | 'duvidas'
+  | 'equipe'
+  | 'jogo';
 
 export const TELAS: { id: Tela; rotulo: string; titulo: string }[] = [
   { id: 'inicio', rotulo: 'Início', titulo: 'Konoha Hardware' },
-  { id: 'aprender', rotulo: 'Aprender', titulo: 'Anatomia do PC' },
-  { id: 'montar', rotulo: 'Monte seu PC', titulo: 'Montar seu PC' },
   { id: 'gamer', rotulo: 'PC Gamer', titulo: 'PC Gamer' },
   { id: 'trabalho', rotulo: 'PC Trabalho', titulo: 'PC Trabalho' },
-  { id: 'quiz', rotulo: 'Quiz', titulo: 'Quiz de Arquitetura' },
+  { id: 'aprendizado', rotulo: 'Aprendizado', titulo: 'Central de Aprendizado' },
+  { id: 'equipe', rotulo: 'Sobre o Projeto', titulo: 'Sobre o Projeto' },
+  { id: 'aprender', rotulo: 'Desmonte e Aprenda', titulo: 'Desmonte e Aprenda · Anatomia do PC' },
+  { id: 'quiz', rotulo: 'Quiz', titulo: 'Quiz de Hardware' },
+  { id: 'jogo', rotulo: 'Mini-game', titulo: 'Hardware Quest · Operação Gabinete' },
+  { id: 'montar', rotulo: 'Monte seu PC', titulo: 'Montar seu PC' },
   { id: 'duvidas', rotulo: 'Dúvidas', titulo: 'Dúvidas e glossário' },
-  { id: 'equipe', rotulo: 'Sobre a equipe', titulo: 'Sobre a equipe' },
   { id: 'prontos', rotulo: 'PCs prontos', titulo: 'PCs prontos' },
-  { id: 'jogo', rotulo: '🎮 Jogo 2D', titulo: 'Operação Gabinete 2D' },
 ];
+
+/** Verifica se a tela pertence ao ambiente unificado de Aprendizado. */
+export function ehTelaAprendizado(t: Tela): boolean {
+  return t === 'aprendizado' || t === 'aprender' || t === 'quiz' || t === 'jogo';
+}
 
 /** Em qual tela mora cada âncora interna. */
 function telaDaAncora(ancora: string): Tela | null {
   if (TELAS.some((t) => t.id === ancora)) return ancora as Tela;
+  if (ancora === 'central-aprendizado') return 'aprendizado';
+  if (ancora === 'desmonte') return 'aprender';
   if (ancora === 'resultado' || ancora === 'conferir') return 'montar';
   if (ancora === 'hero' || ancora === 'explode' || ancora.startsWith('part-') || ['comparar', 'conexoes', 'resumo'].includes(ancora)) return 'aprender';
   if (['glossario', 'faq', 'artigos', 'como-usar'].includes(ancora)) return 'duvidas';
@@ -117,6 +136,7 @@ export function useEfeitosDaRota() {
     document.title = tela === 'inicio' ? 'Konoha Hardware' : `${t.titulo} · Konoha Hardware`;
   }, [tela]);
   useEffect(() => {
+    if (ehTelaAprendizado(tela)) return;
     // espera a nova tela montar antes de rolar
     const id = window.setTimeout(() => rolarPara(ancora), 60);
     return () => window.clearTimeout(id);

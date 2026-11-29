@@ -8,7 +8,7 @@ import Confirmacao from '@/components/ui/Confirmacao';
 import Inicio from '@/components/telas/Inicio';
 import Montar from '@/components/telas/Montar';
 import Equipe from '@/components/telas/Equipe';
-import { useEfeitosDaRota, useRota } from '@/lib/rotas';
+import { ehTelaAprendizado, useEfeitosDaRota, useRota } from '@/lib/rotas';
 
 function Carregando() {
   return (
@@ -19,40 +19,41 @@ function Carregando() {
 }
 
 // telas mais pesadas viram arquivos separados, baixados só quando a pessoa abre cada uma
-const Aprender = dynamic(() => import('@/components/telas/Aprender'), { loading: Carregando });
+const Aprendizado = dynamic(() => import('@/components/telas/Aprendizado'), { loading: Carregando });
 const PcGamer = dynamic(() => import('@/components/telas/PcGamer'), { loading: Carregando });
 const PcTrabalho = dynamic(() => import('@/components/telas/PcTrabalho'), { loading: Carregando });
 const Prontos = dynamic(() => import('@/components/telas/Prontos'), { loading: Carregando });
-const Quiz = dynamic(() => import('@/components/telas/Quiz'), { loading: Carregando });
 const Duvidas = dynamic(() => import('@/components/telas/Duvidas'), { loading: Carregando });
-const Jogo = dynamic(() => import('@/components/telas/Jogo'), { loading: Carregando });
 
 const TELA = {
   inicio: Inicio,
-  aprender: Aprender,
+  aprendizado: Aprendizado,
+  aprender: Aprendizado,
   montar: Montar,
   gamer: PcGamer,
   trabalho: PcTrabalho,
   prontos: Prontos,
-  quiz: Quiz,
+  quiz: Aprendizado,
   duvidas: Duvidas,
   equipe: Equipe,
-  jogo: Jogo,
+  jogo: Aprendizado,
 };
 
 /**
- * Konoha Hardware: um só produto com seis telas (#inicio, #aprender, #montar, #prontos, #quiz, #duvidas).
- * A troca de tela usa o #hash, então Voltar/Avançar e links salvos funcionam em qualquer hospedagem estática.
+ * Konoha Hardware: navegação dinâmica por #hash.
+ * As telas de Aprendizado (#aprendizado, #aprender, #quiz, #jogo) compartilham a mesma instância
+ * para preservar 100% do estado entre a Central e as três atividades.
  */
 export default function Page() {
   const { tela } = useRota();
   useEfeitosDaRota();
   const Atual = TELA[tela];
+  const chave = ehTelaAprendizado(tela) ? 'aprendizado' : tela;
   return (
     <>
       <Nav />
       <main id="conteudo" className="relative" tabIndex={-1}>
-        <Atual key={tela} />
+        <Atual key={chave} />
       </main>
       <Footer />
       <HelpDock />
