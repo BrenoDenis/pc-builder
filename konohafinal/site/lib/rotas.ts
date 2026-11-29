@@ -8,7 +8,7 @@
  */
 import { useEffect, useSyncExternalStore } from 'react';
 
-export type Tela = 'inicio' | 'aprender' | 'montar' | 'gamer' | 'trabalho' | 'prontos' | 'quiz' | 'duvidas' | 'equipe';
+export type Tela = 'inicio' | 'aprender' | 'montar' | 'gamer' | 'trabalho' | 'prontos' | 'quiz' | 'duvidas' | 'equipe' | 'jogo';
 
 export const TELAS: { id: Tela; rotulo: string; titulo: string }[] = [
   { id: 'inicio', rotulo: 'Início', titulo: 'Konoha Hardware' },
@@ -20,6 +20,7 @@ export const TELAS: { id: Tela; rotulo: string; titulo: string }[] = [
   { id: 'duvidas', rotulo: 'Dúvidas', titulo: 'Dúvidas e glossário' },
   { id: 'equipe', rotulo: 'Sobre a equipe', titulo: 'Sobre a equipe' },
   { id: 'prontos', rotulo: 'PCs prontos', titulo: 'PCs prontos' },
+  { id: 'jogo', rotulo: '🎮 Jogo 2D', titulo: 'Operação Gabinete 2D' },
 ];
 
 /** Em qual tela mora cada âncora interna. */
@@ -30,6 +31,7 @@ function telaDaAncora(ancora: string): Tela | null {
   if (['glossario', 'faq', 'artigos', 'como-usar'].includes(ancora)) return 'duvidas';
   if (ancora === 'escolha' || ancora === 'pcs-gamer' || ancora === 'viewer3d') return 'gamer';
   if (ancora === 'pcs-trabalho' || ancora === 'autocad') return 'trabalho';
+  if (ancora === 'arcade' || ancora === 'minigame') return 'jogo';
   return null;
 }
 

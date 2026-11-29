@@ -25,6 +25,7 @@ const PcTrabalho = dynamic(() => import('@/components/telas/PcTrabalho'), { load
 const Prontos = dynamic(() => import('@/components/telas/Prontos'), { loading: Carregando });
 const Quiz = dynamic(() => import('@/components/telas/Quiz'), { loading: Carregando });
 const Duvidas = dynamic(() => import('@/components/telas/Duvidas'), { loading: Carregando });
+const Jogo = dynamic(() => import('@/components/telas/Jogo'), { loading: Carregando });
 
 const TELA = {
   inicio: Inicio,
@@ -36,6 +37,7 @@ const TELA = {
   quiz: Quiz,
   duvidas: Duvidas,
   equipe: Equipe,
+  jogo: Jogo,
 };
 
 /**

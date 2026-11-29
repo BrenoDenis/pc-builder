@@ -52,6 +52,11 @@ const PASSOS: Record<Tela, [string, string][]> = {
     ['Artigos', 'Guias curtos de compatibilidade, periféricos e manutenção.'],
   ],
   equipe: [['Sobre o projeto', 'Projeto acadêmico de Engenharia de Software. Use o menu para voltar a qualquer seção.']],
+  jogo: [
+    ['Movimentação e ferramentas', 'Use A/D para andar (+ Shift para correr), Espaço/W/S para pular e escalar cabos, e 1–6 ou Q para trocar de ferramenta.'],
+    ['Diagnóstico em 5 fases', 'Leia o PDA no canto esquerdo, observe a telemetria e o monitor do cliente, e pressione E nos componentes para diagnosticar e consertar.'],
+    ['Dicas, pausa e recompensas', 'Aperte H para dicas progressivas, I para o modo Raio-X e Esc para pausar. Seu XP e K-Coins são salvos na sua conta Konoha.'],
+  ],
 };
 
 const ORDEM_ATALHO: Tela[] = ['inicio', 'aprender', 'montar', 'prontos', 'quiz', 'duvidas'];

@@ -15,6 +15,7 @@ const MENU: { id: Tela; rotulo: string }[] = [
   { id: 'gamer', rotulo: 'PC Gamer' },
   { id: 'trabalho', rotulo: 'PC Trabalho' },
   { id: 'quiz', rotulo: 'Quiz' },
+  { id: 'jogo', rotulo: '🎮 Mini-Game' },
   { id: 'duvidas', rotulo: 'Dúvidas' },
   { id: 'equipe', rotulo: 'Sobre a equipe' },
 ];

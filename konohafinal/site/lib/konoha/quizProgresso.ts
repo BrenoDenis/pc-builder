@@ -248,6 +248,8 @@ export interface PerfilProgressoQuiz {
   nome?: string;
   foto?: string;
   totalXp: number;
+  kcoins: number;
+  conquistasJogo: Record<string, string>;
   nivel: number;
   patenteGeral: PatenteNinja;
   totalJogos: number;
@@ -290,6 +292,8 @@ export function criarPerfilVazio(email: string = 'visitante', nome?: string): Pe
     email,
     nome: nome || (email === 'visitante' ? 'Visitante' : email.split('@')[0]),
     totalXp: 0,
+    kcoins: 0,
+    conquistasJogo: {},
     nivel: infoNivel.nivel,
     patenteGeral: infoNivel.patente,
     totalJogos: 0,
@@ -339,6 +343,8 @@ function normalizarPerfilSalvo(perfil: any, email: string): PerfilProgressoQuiz 
     nome: perfil.nome || (email === 'visitante' ? 'Visitante' : email.split('@')[0]),
     foto: perfil.foto,
     totalXp,
+    kcoins: Math.max(0, Number(perfil.kcoins) || 0),
+    conquistasJogo: perfil.conquistasJogo && typeof perfil.conquistasJogo === 'object' ? { ...perfil.conquistasJogo } : {},
     nivel: infoNivel.nivel,
     patenteGeral: infoNivel.patente,
     totalJogos: Number(perfil.totalJogos) || 0,
@@ -524,10 +530,130 @@ export function salvarResultadoQuiz(
   };
 }
 
+export interface RecompensaJogoInput {
+  runId: string;
+  fase: number;
+  titulo: string;
+  xp: number;
+  kcoins: number;
+  etapas: number;
+  erros: number;
+  conquistas?: { id: string; nome: string }[];
+  dadosUsuario?: { nome?: string; foto?: string };
+}
+
+/**
+ * Integra XP, K-Coins e conquistas do minigame Hardware Quest / Operação Gabinete
+ * diretamente ao perfil de gamificação da Konoha Hardware (sem sistema paralelo).
+ */
+export function registrarRecompensaJogo(
+  email: string | null | undefined,
+  dados: RecompensaJogoInput
+): {
+  xpGanho: number;
+  kcoinsGanhos: number;
+  subiuDeNivel: boolean;
+  nivelAnterior: number;
+  nivelAtual: number;
+  progresso: PerfilProgressoQuiz;
+} {
+  const xpGanho = Math.max(0, Math.floor(dados.xp || 0));
+  const kcoinsGanhos = Math.max(0, Math.floor(dados.kcoins || 0));
+
+  if (typeof window === 'undefined') {
+    return {
+      xpGanho,
+      kcoinsGanhos,
+      subiuDeNivel: false,
+      nivelAnterior: 1,
+      nivelAtual: 1,
+      progresso: criarPerfilVazio(email || 'visitante'),
+    };
+  }
+
+  const chave = obterChaveStorage(email);
+  const perfil = obterProgressoUsuario(email);
+
+  // Anti-duplicação via runId
+  if (dados.runId && perfil.historico?.some((h) => h.id === dados.runId)) {
+    return {
+      xpGanho: 0,
+      kcoinsGanhos: 0,
+      subiuDeNivel: false,
+      nivelAnterior: perfil.nivel,
+      nivelAtual: perfil.nivel,
+      progresso: perfil,
+    };
+  }
+
+  if (dados.dadosUsuario?.nome) perfil.nome = dados.dadosUsuario.nome;
+  if (dados.dadosUsuario?.foto) perfil.foto = dados.dadosUsuario.foto;
+  if (email) perfil.email = email;
+
+  const nivelAnterior = perfil.nivel;
+  perfil.totalXp = (perfil.totalXp || 0) + xpGanho;
+  perfil.kcoins = (perfil.kcoins || 0) + kcoinsGanhos;
+  perfil.totalJogos = (perfil.totalJogos || 0) + 1;
+
+  if (dados.conquistas && dados.conquistas.length) {
+    const agoraISO = new Date().toISOString();
+    perfil.conquistasJogo = { ...(perfil.conquistasJogo || {}) };
+    dados.conquistas.forEach((c) => {
+      if (c.id && !perfil.conquistasJogo[c.id]) {
+        perfil.conquistasJogo[c.id] = agoraISO;
+      }
+    });
+  }
+
+  const infoNivel = calcularNivelEProgressoXP(perfil.totalXp);
+  perfil.nivel = infoNivel.nivel;
+  perfil.patenteGeral = infoNivel.patente;
+  const subiuDeNivel = perfil.nivel > nivelAnterior;
+
+  const agora = new Date();
+  const patenteRodada: PatenteNinja = dados.erros === 0 ? 'HOKAGE' : dados.erros <= 2 ? 'CHUNIN' : 'ESTUDANTE';
+  const novoItem: ItemHistoricoQuiz = {
+    id: dados.runId || 'hq_' + Date.now(),
+    temaId: `hardware_quest_f${dados.fase}`,
+    temaTitulo: dados.titulo,
+    acertos: Math.max(1, dados.etapas - dados.erros),
+    total: Math.max(1, dados.etapas),
+    xpGanho,
+    patente: patenteRodada,
+    dataISO: agora.toISOString(),
+    dataFormatada: agora.toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+  };
+
+  perfil.historico = [novoItem, ...(perfil.historico || [])].slice(0, 30);
+
+  try {
+    localStorage.setItem(chave, JSON.stringify(perfil));
+  } catch {
+    /* storage indisponível */
+  }
+
+  cachePerfil[chave] = { ...perfil };
+  emitirMudanca();
+
+  return {
+    xpGanho,
+    kcoinsGanhos,
+    subiuDeNivel,
+    nivelAnterior,
+    nivelAtual: perfil.nivel,
+    progresso: perfil,
+  };
+}
+
 export function migrarProgressoConvidadoParaGoogle(emailGoogle: string, nome?: string, foto?: string): void {
   if (typeof window === 'undefined' || !emailGoogle) return;
   const perfilConvidado = obterProgressoUsuario('visitante');
-  if (perfilConvidado.totalJogos === 0 && perfilConvidado.totalXp === 0) return;
+  if (perfilConvidado.totalJogos === 0 && perfilConvidado.totalXp === 0 && (perfilConvidado.kcoins || 0) === 0) return;
 
   const chaveGoogle = obterChaveStorage(emailGoogle);
   const perfilGoogle = obterProgressoUsuario(emailGoogle);
@@ -566,6 +692,11 @@ export function migrarProgressoConvidadoParaGoogle(emailGoogle: string, nome?: s
   perfilGoogle.totalAcertos += perfilConvidado.totalAcertos;
   perfilGoogle.totalPerguntasRespondidas += perfilConvidado.totalPerguntasRespondidas;
   perfilGoogle.totalXp = (perfilGoogle.totalXp || 0) + (perfilConvidado.totalXp || 0);
+  perfilGoogle.kcoins = (perfilGoogle.kcoins || 0) + (perfilConvidado.kcoins || 0);
+  perfilGoogle.conquistasJogo = {
+    ...(perfilConvidado.conquistasJogo || {}),
+    ...(perfilGoogle.conquistasJogo || {}),
+  };
   perfilGoogle.taxaAcertosGeral =
     perfilGoogle.totalPerguntasRespondidas > 0
       ? Math.round((perfilGoogle.totalAcertos / perfilGoogle.totalPerguntasRespondidas) * 100)
