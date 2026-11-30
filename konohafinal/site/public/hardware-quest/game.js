@@ -74,7 +74,12 @@
     { x: 442, y: 118, w: 34, h: 10, visivel: true, cond: (m) => m.cooler !== 'removido' }, // topo da ventoinha (novo)
     { x: 480, y: 126, w: 72, h: 10, visivel: true },        // memórias (original)
     { x: 604, y: 410, w: 60, h: 8, visivel: true },         // SSD sobre o shroud (novo)
+    // Passagem secreta pelo duto frontal inferior → Bancada Externa Direita (Easter Egg Kurama)
+    { x: 726, y: 423, w: 52, h: 10, visivel: false },       // extensão oculta do PSU shroud pelo duto
+    { x: 744, y: 474, w: 44, h: 10, visivel: false },       // degrau frontal para subir de volta
+    { x: 752, y: 526, w: 254, h: 14, visivel: false },      // superfície da bancada externa direita
   ];
+  const RAPOSA_POS = { x: 908, y: 526 };
   const ESCADAS = [
     { x: 536, y: 272, w: 34, h: 151 },                       // cabo PCIe trançado (original)
     { x: 545, y: 126, w: 28, h: 146 },                       // cabo 24 pinos (original)
@@ -87,6 +92,7 @@
     tela: 'menu', fase: null, etapa: 0, m: null, st: null, ferr: null, inv: [], anim: null, hold: null, escolha: null,
     gt: 0, perto: null, pertoT: 0, raioX: false, pdaAberto: true, celebrar: 0, log: [], cooldown: 0,
     perfilSite: null, ultimoResultado: null, telaVolta: 'menu', faiscaT: 1.5, brilhoT: 0,
+    kurama: false, raposaPulo: 0,
   };
   const player = {
     x: 455, y: 450, w: 22, h: 36, vx: 0, vy: 0, speed: 3.6, run: 5.4, jump: -8.6,
@@ -191,7 +197,10 @@
     p.x += p.vx;
     p.y += p.vy;
     if (p.x < 248) p.x = 248;
-    if (p.x + p.w > 732) p.x = 732 - p.w;
+    // Acima do duto inferior (y+h < 375), mantém a parede direita do gabinete em 732;
+    // na altura do PSU shroud/base permite atravessar a passagem secreta até a bancada direita!
+    if (p.y + p.h < 375 && p.x + p.w > 732 && p.x < 742) p.x = 732 - p.w;
+    if (p.x + p.w > 992) p.x = 992 - p.w;
     if (p.y < 55) p.y = 55;
 
     const vyAntes = p.vy, estavaNoChao = p.noChao;
@@ -246,8 +255,41 @@
     if (melhor !== J.perto) { J.perto = melhor; J.pertoT = 0; } else J.pertoT += dt;
   }
 
+  function pertoDaRaposa() {
+    const px = player.x + player.w / 2, py = player.y + player.h;
+    return px > 765 && Math.hypot(px - RAPOSA_POS.x, py - RAPOSA_POS.y) < 62;
+  }
+
+  function interagirRaposa() {
+    J.kurama = !J.kurama;
+    J.raposaPulo = 0.55;
+    player.dir = RAPOSA_POS.x >= player.x + player.w / 2 ? 1 : -1;
+    A.tocar(J.kurama ? 'conquista' : 'ui');
+    for (let i = 0; i < 18; i++) {
+      const ang = rnd(0, TAU), vel = rnd(0.8, 2.8);
+      add({
+        t: 'faisca',
+        x: player.x + player.w / 2 + rnd(-6, 6),
+        y: player.y + player.h / 2 + rnd(-8, 8),
+        vx: Math.cos(ang) * vel,
+        vy: Math.sin(ang) * vel - 1.2,
+        vida: 1,
+        dec: rnd(0.02, 0.038),
+        cor: i % 3 === 0 ? '#fb923c' : '#ef4444',
+        r: rnd(1.4, 2.6),
+      });
+    }
+    if (J.kurama) {
+      floatText(player.x + player.w / 2, player.y - 10, 'MANTO KYUUBI!', '#ef4444');
+      toast('ok', '🦊 Easter Egg · Nove-Caudas!', 'Chakra vermelho despertado! Você ganhou o brilho e a cauda da Raposa de 9 Caudas.');
+    } else {
+      toast('info', '🦊 Chakra selado', 'O manto da Raposa de Nove-Caudas foi recolhido.');
+    }
+  }
+
   function pressionarE() {
     if (J.tela !== 'jogando' || J.anim || J.hold || J.celebrar > 0 || J.cooldown > 0) return;
+    if (pertoDaRaposa()) { interagirRaposa(); return; }
     const h = J.perto;
     if (!h) { toast('info', 'Nada ao alcance', 'Aproxime-se de um componente (pontos holográficos) para interagir.'); return; }
     const et = etapaAtual();
@@ -524,6 +566,20 @@
       // poeira em suspensão sob a lanterna quando o PC está desligado
       if (!m.on && Math.random() < 0.05) {
         add({ t: 'mote', x: player.x + rnd(-110, 110), y: player.y + rnd(-90, 60), vx: rnd(-0.12, 0.12), vy: rnd(-0.15, 0.05), vida: 1, dec: 0.004, cor: '#e2e8f0', r: rnd(0.6, 1.4) });
+      }
+      // bolhas sutis de chakra vermelho subindo quando o Manto da Nove-Caudas está ativo
+      if (J.kurama && Math.random() < 0.28) {
+        add({
+          t: 'poeira',
+          x: player.x + player.w / 2 + rnd(-9, 9),
+          y: player.y + rnd(8, player.h - 2),
+          vx: rnd(-0.22, 0.22),
+          vy: rnd(-0.85, -0.35),
+          vida: 0.95,
+          dec: rnd(0.025, 0.042),
+          cor: Math.random() < 0.35 ? '#fb923c' : '#ef4444',
+          r: rnd(1.2, 2.5),
+        });
       }
     }
     for (let i = parts.length - 1; i >= 0; i--) {
@@ -926,16 +982,181 @@
     ctx.restore();
   }
 
+  /* ----- Easter Egg: Raposinha 2D de 9 Caudas na bancada direita ----- */
+  function desenharRaposaEasterEgg() {
+    const fx = RAPOSA_POS.x, fy = RAPOSA_POS.y, t = J.gt;
+    const resp = Math.sin(t * 2.3); // respiração suave
+    const sway = Math.sin(t * 1.35) * 1.15; // balançadinha 2D disfarçada
+    const pulinho = J.raposaPulo > 0 ? -Math.sin((J.raposaPulo / 0.55) * Math.PI) * 10 : 0;
+    const perto = J.tela === 'jogando' && pertoDaRaposa();
+
+    ctx.save();
+    // Brilho ambiente bem discreto na bancada para dar charme na penumbra
+    glow(fx + 4, fy - 14, J.kurama ? 44 : 28, 'rgba(239, 68, 68, A)', J.kurama ? 0.24 : 0.09);
+
+    // Pequena fresta/apoio sutil no painel frontal inferior (degrau de retorno)
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.75)';
+    ctx.fillRect(752, 474, 14, 4);
+
+    // Sombra da raposinha na bancada
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(fx, fy + 1, 15 - resp * 0.6, 3.5, 0, 0, TAU);
+    ctx.fill();
+
+    // Transformação de respiração 2D (squash & stretch bem suave) + balancinho
+    const sy = 1 + resp * 0.042;
+    const sx = 1 - resp * 0.026;
+    ctx.translate(fx + sway * 0.4, fy + pulinho);
+    ctx.scale(sx, sy);
+
+    // 9 CAUDAS em leque atrás do corpinho (ondulando suavemente fora de fase)
+    for (let i = 0; i < 9; i++) {
+      const frac = (i - 4) / 4; // -1 .. +1
+      const angBase = 0.52 + frac * 0.72 + Math.sin(t * 2.1 + i * 0.6) * 0.075;
+      const comp = 22 + (4 - Math.abs(i - 4)) * 2.2;
+      ctx.save();
+      ctx.translate(6, -10);
+      ctx.rotate(angBase);
+      // Pelagem laranja-queimado da Kurama
+      ctx.fillStyle = i % 2 === 0 ? '#ea580c' : '#c2410c';
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(comp * 0.48, -5.2, comp, -1.2);
+      ctx.quadraticCurveTo(comp * 0.55, 5.2, 0, 1.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Pontinha escura/carmim característica de cada uma das 9 caudas
+      ctx.fillStyle = J.kurama ? '#fca5a5' : '#1c1917';
+      ctx.beginPath();
+      ctx.arc(comp - 2.2, -0.6, 2.1, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Corpinho sentado (olhando para a esquerda, em direção ao gabinete)
+    ctx.fillStyle = '#ea580c';
+    ctx.strokeStyle = '#7c2d12';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(0, -11, 9.5, 10.5, -0.12, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+
+    // Peito mais claro
+    ctx.fillStyle = '#fdba74';
+    ctx.beginPath();
+    ctx.ellipse(-4.2, -10.5, 4.2, 6.2, -0.1, 0, TAU);
+    ctx.fill();
+
+    // Patinhas dianteiras apoiadas na mesa
+    ctx.fillStyle = '#c2410c';
+    ctx.beginPath();
+    ctx.roundRect(-8.5, -6, 4.5, 6.5, 1.8);
+    ctx.roundRect(-3.2, -5.5, 4.5, 6, 1.8);
+    ctx.fill();
+    ctx.fillStyle = '#1c1917';
+    ctx.fillRect(-8.5, -1.2, 4.5, 1.6);
+    ctx.fillRect(-3.2, -1.2, 4.5, 1.6);
+
+    // Cabeça da raposinha (com leve balancinho no pescoço)
+    ctx.save();
+    ctx.translate(-3 + sway * 0.35, -22);
+    ctx.rotate(Math.sin(t * 1.7) * 0.045);
+
+    // Orelhas compridas pontudas estilo Kurama
+    const twitch = (t % 5.2 < 0.18) ? Math.sin(t * 40) * 0.12 : 0;
+    // Orelha de trás
+    ctx.save();
+    ctx.rotate(0.28 + twitch);
+    ctx.fillStyle = '#c2410c';
+    ctx.beginPath(); ctx.moveTo(1, -4); ctx.lineTo(7, -17); ctx.lineTo(8.5, -2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#1c1917';
+    ctx.beginPath(); ctx.moveTo(4.2, -11); ctx.lineTo(7, -17); ctx.lineTo(7.6, -9); ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // Formato do rosto + focinho pontudo para a esquerda
+    ctx.fillStyle = '#ea580c';
+    ctx.beginPath();
+    ctx.moveTo(8, -2);
+    ctx.quadraticCurveTo(8, -10, -2, -9.5);
+    ctx.quadraticCurveTo(-11, -8, -13.5, -2.5); // focinho
+    ctx.quadraticCurveTo(-9, 3.5, 1, 3.5);
+    ctx.quadraticCurveTo(8, 3, 8, -2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Orelha da frente
+    ctx.save();
+    ctx.rotate(-0.08 - twitch * 0.5);
+    ctx.fillStyle = '#ea580c';
+    ctx.beginPath(); ctx.moveTo(-1, -6); ctx.lineTo(4.5, -19); ctx.lineTo(7.5, -4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#1c1917';
+    ctx.beginPath(); ctx.moveTo(2.2, -13); ctx.lineTo(4.5, -19); ctx.lineTo(6.1, -11); ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // Focinho pretinho
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(-13.2, -2.5, 1.5, 0, TAU); ctx.fill();
+
+    // Olhinho vermelho fendido (pisca de tempos em tempos)
+    const piscando = ((t + 1.9) % 4.4) < 0.13;
+    if (piscando) {
+      ctx.strokeStyle = '#1c1917';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(-7.5, -4.2); ctx.lineTo(-3.5, -4.5); ctx.stroke();
+    } else {
+      ctx.fillStyle = J.kurama ? '#ff2a2a' : '#dc2626';
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = J.kurama ? 7 : 3;
+      ctx.beginPath(); ctx.ellipse(-5.6, -4.4, 2.1, 1.4, -0.18, 0, TAU); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#111';
+      ctx.fillRect(-6.0, -5.5, 0.8, 2.2); // pupila vertical de raposa
+    }
+
+    // Risquinhos na bochecha
+    ctx.strokeStyle = 'rgba(124, 45, 18, 0.75)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(-6, -1); ctx.lineTo(-2.5, -1.3);
+    ctx.moveTo(-5.8, 0.6); ctx.lineTo(-2.3, 0.5);
+    ctx.stroke();
+
+    ctx.restore(); // fim cabeça
+    ctx.restore(); // fim raposa
+
+    // Balãozinho discreto APENAS quando o jogador descobre a passagem e encosta nela
+    if (perto) {
+      ctx.save();
+      const by = fy - 48 + Math.sin(t * 4) * 2;
+      rr(fx - 38, by - 11, 76, 16, 5, 'rgba(15, 10, 14, 0.9)', 'rgba(239, 68, 68, 0.75)');
+      ctx.font = 'bold 8px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#fca5a5';
+      ctx.textAlign = 'center';
+      ctx.fillText(J.kurama ? '[E] Selar Chakra' : '[E] 🦊 ???', fx, by);
+      ctx.restore();
+    }
+  }
+
   function desenharPlayer() {
     const p = player, t = J.gt, w = p.w, h = p.h;
     const pose = p.pose;
+    const manto = !!J.kurama;
     let px = p.x;
     const py = p.y;
     if (p.susto > 0) px += Math.sin(t * 70) * 1.5;
     const cx = px + w / 2;
     ctx.save();
+    // Aura vermelha pulsante quando o Easter Egg da Nove-Caudas está ativo
+    if (manto) {
+      glow(cx, py + 18, 30 + Math.sin(t * 8) * 3.5, 'rgba(239, 68, 68, A)', 0.36);
+    }
     if (p.noChao) {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+      ctx.fillStyle = manto ? 'rgba(220, 38, 38, 0.45)' : 'rgba(0, 0, 0, 0.5)';
       ctx.beginPath(); ctx.ellipse(cx, py + h, 11, 3, 0, 0, TAU); ctx.fill();
     }
     let sx = 1, sy = 1;
@@ -954,7 +1175,7 @@
     const sd = -p.dir;
     if (narutoRun) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 106, 19, 0.55)';
+      ctx.strokeStyle = manto ? 'rgba(239, 68, 68, 0.78)' : 'rgba(255, 106, 19, 0.55)';
       ctx.lineWidth = 1.4;
       ctx.lineCap = 'round';
       const off1 = (t * 60) % 10;
@@ -964,6 +1185,42 @@
       ctx.moveTo(cx + sd * (12 + ((off1 + 5) % 10) * 0.4), py + 20);
       ctx.lineTo(cx + sd * (24 + ((off1 + 5) % 10) * 0.6), py + 20);
       ctx.stroke();
+      ctx.restore();
+    }
+
+    // Cauda de Raposa Vermelha (Manto de 1 Cauda — Easter Egg Nine-Tails!)
+    if (manto) {
+      ctx.save();
+      const baseX = cx + sd * 5;
+      const baseY = py + 23;
+      const ond1 = Math.sin(t * 7.2) * 5;
+      const ond2 = Math.cos(t * 6.4) * 4;
+      const tipX = narutoRun ? baseX + sd * 32 : baseX + sd * (20 + Math.sin(t * 4.5) * 3);
+      const tipY = narutoRun ? baseY - 6 + ond1 * 0.6 : baseY - 17 + ond2;
+      const ctrl1X = baseX + sd * 12;
+      const ctrl1Y = baseY + (narutoRun ? 4 : -2) + ond1 * 0.5;
+      const ctrl2X = baseX + sd * 24;
+      const ctrl2Y = tipY + 9 + ond2 * 0.5;
+
+      // Halo externo vermelho-fogo translúcido
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.42)';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY);
+      ctx.bezierCurveTo(ctrl1X, ctrl1Y, ctrl2X, ctrl2Y, tipX, tipY);
+      ctx.stroke();
+
+      // Núcleo intenso de chakra escarlate
+      ctx.strokeStyle = 'rgba(255, 72, 56, 0.92)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY);
+      ctx.bezierCurveTo(ctrl1X, ctrl1Y, ctrl2X, ctrl2Y, tipX, tipY);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
       ctx.restore();
     }
 
@@ -1037,17 +1294,18 @@
     };
     braco(ombroT, aT);
 
-    // jaqueta tática Konoha (original)
-    ctx.fillStyle = '#334155';
+    // jaqueta tática Konoha (com aura vermelha se estiver com Manto da Raposa)
+    if (manto) { ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 9; }
+    ctx.fillStyle = manto ? '#451a1a' : '#334155';
     ctx.beginPath(); ctx.roundRect(px + 2, py + 12, w - 4, 15, 3); ctx.fill();
-    ctx.fillStyle = '#ff6a13'; ctx.fillRect(px + 3, py + 13, w - 6, 6);
+    ctx.fillStyle = manto ? '#ef4444' : '#ff6a13'; ctx.fillRect(px + 3, py + 13, w - 6, 6);
 
-    // capacete técnico + viseira ciano (original), com piscada e reação a erro
-    ctx.fillStyle = '#0f172a';
+    // capacete técnico + viseira (vermelha Kyuubi quando Manto ativo)
+    ctx.fillStyle = manto ? '#2a0a0a' : '#0f172a';
     ctx.beginPath(); ctx.roundRect(px + 2, py, w - 4, 13, 4); ctx.fill();
-    ctx.strokeStyle = '#475569'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = manto ? '#ef4444' : '#475569'; ctx.lineWidth = 1; ctx.stroke();
     const piscando = p.piscar < 0.12;
-    const corVisor = p.susto > 0 ? '#f87171' : J.celebrar > 0 ? '#4ade80' : '#2dd4bf';
+    const corVisor = manto ? '#ff3b3b' : p.susto > 0 ? '#f87171' : J.celebrar > 0 ? '#4ade80' : '#2dd4bf';
     ctx.fillStyle = corVisor; ctx.shadowColor = corVisor; ctx.shadowBlur = 8;
     const vx = p.dir === 1 ? px + 10 : px + 4;
     ctx.fillRect(vx, piscando ? py + 5.5 : py + 4, 8, piscando ? 1 : 4);
@@ -1333,6 +1591,7 @@
     desenharIluminacao(m);
     desenharDebugLeds(m);
     desenharEmissivos(m);
+    desenharRaposaEasterEgg();
     if (!J.m) return; // menu: só o cenário
     desenharParticulas();
     desenharGuias(m);
@@ -2031,6 +2290,12 @@
     if (e.target.closest('#btnDica')) pedirDica();
     // botões do HUD não podem segurar o foco (Espaço/Enter os acionariam durante o jogo)
     if (J.tela === 'jogando' && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    if (J.tela === 'jogando' && e.target === cv && pertoDaRaposa()) {
+      const rect = cv.getBoundingClientRect();
+      const mx = ((e.clientX - rect.left) / rect.width) * W;
+      const my = ((e.clientY - rect.top) / rect.height) * H;
+      if (Math.hypot(mx - RAPOSA_POS.x, my - (RAPOSA_POS.y - 14)) < 38) interagirRaposa();
+    }
   });
   ov.addEventListener('input', (e) => {
     const el = e.target;
@@ -2057,6 +2322,7 @@
       J.gt += dt;
       J.st.t += dt;
       J.cooldown = Math.max(0, J.cooldown - dt);
+      J.raposaPulo = Math.max(0, J.raposaPulo - dt);
       player.susto = Math.max(0, player.susto - dt);
       player.piscar -= dt; if (player.piscar < 0) player.piscar = rnd(2.5, 5);
       detectarPerto(dt);
