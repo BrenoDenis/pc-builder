@@ -1300,6 +1300,37 @@
     ctx.beginPath(); ctx.roundRect(px + 2, py + 12, w - 4, 15, 3); ctx.fill();
     ctx.fillStyle = manto ? '#ef4444' : '#ff6a13'; ctx.fillRect(px + 3, py + 13, w - 6, 6);
 
+    // orelhas de raposa de chakra vermelho no topo da cabeça quando o Manto está ativo
+    if (manto) {
+      const incl = -p.dir * (narutoRun ? 2.6 : 0.8) + Math.sin(t * 10) * 0.5;
+      ctx.save();
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 8;
+      [[-4.8, -1.6], [4.8, 1.6]].forEach(([ox, pontaOff]) => {
+        const bx = cx + ox;
+        const by = py + 1.5;
+        const tx = bx + pontaOff + incl;
+        const ty = py - 8.5;
+        // Orelha externa de chakra escarlate
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.92)';
+        ctx.beginPath();
+        ctx.moveTo(bx - 3.2, by);
+        ctx.lineTo(tx, ty);
+        ctx.lineTo(bx + 3.2, by);
+        ctx.closePath();
+        ctx.fill();
+        // Interior luminoso da orelha
+        ctx.fillStyle = 'rgba(254, 202, 202, 0.85)';
+        ctx.beginPath();
+        ctx.moveTo(bx - 1.5, by - 0.5);
+        ctx.lineTo(tx * 0.7 + bx * 0.3, ty + 3);
+        ctx.lineTo(bx + 1.5, by - 0.5);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
     // capacete técnico + viseira (vermelha Kyuubi quando Manto ativo)
     ctx.fillStyle = manto ? '#2a0a0a' : '#0f172a';
     ctx.beginPath(); ctx.roundRect(px + 2, py, w - 4, 13, 4); ctx.fill();
