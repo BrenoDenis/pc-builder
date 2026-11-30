@@ -68,16 +68,12 @@
   const PLATAFORMAS = [
     { x: 245, y: 492, w: 515, h: 12, visivel: false },      // chão interno (original)
     { x: 256, y: 423, w: 164, h: 10, visivel: true },       // topo da fonte (original)
-    { x: 538, y: 423, w: 192, h: 10, visivel: true },       // PSU shroud (original)
+    { x: 538, y: 423, w: 196, h: 10, visivel: true },       // PSU shroud (original)
     { x: 268, y: 272, w: 356, h: 10, visivel: true },       // backplate GPU (original)
     { x: 374, y: 118, w: 68, h: 10, visivel: true, cond: (m) => m.cooler !== 'removido' }, // air cooler (original)
     { x: 442, y: 118, w: 34, h: 10, visivel: true, cond: (m) => m.cooler !== 'removido' }, // topo da ventoinha (novo)
     { x: 480, y: 126, w: 72, h: 10, visivel: true },        // memórias (original)
     { x: 604, y: 410, w: 60, h: 8, visivel: true },         // SSD sobre o shroud (novo)
-    // Passagem secreta pelo duto frontal inferior → Bancada Externa Direita (Easter Egg Kurama)
-    { x: 726, y: 423, w: 52, h: 10, visivel: false },       // extensão oculta do PSU shroud pelo duto
-    { x: 744, y: 474, w: 44, h: 10, visivel: false },       // degrau frontal para subir de volta
-    { x: 752, y: 526, w: 254, h: 14, visivel: false },      // superfície da bancada externa direita
   ];
   const RAPOSA_POS = { x: 908, y: 526 };
   const ESCADAS = [
@@ -194,12 +190,19 @@
     p.puloAnt = !!keys[' '];
     p.vy = Math.min(p.vy, 12);
 
+    const xAntes = p.x;
     p.x += p.vx;
     p.y += p.vy;
     if (p.x < 248) p.x = 248;
-    // Acima do duto inferior (y+h < 375), mantém a parede direita do gabinete em 732;
-    // na altura do PSU shroud/base permite atravessar a passagem secreta até a bancada direita!
-    if (p.y + p.h < 375 && p.x + p.w > 732 && p.x < 742) p.x = 732 - p.w;
+    // Parede direita interna: bloqueia acima do duto frontal (y+h < 365) e também no piso inferior (y+h > 435),
+    // liberando a passagem secreta exatamente na altura do PSU Shroud (y+h ~ 423)!
+    if (xAntes + p.w <= 733 && p.x + p.w > 732 && (p.y + p.h < 365 || p.y + p.h > 435)) {
+      p.x = 732 - p.w;
+    }
+    // Pelo lado externo, impede bater na chapa superior do gabinete acima da abertura do duto
+    if (xAntes >= 732 && p.x < 732 && p.y < 330) {
+      p.x = 732;
+    }
     if (p.x + p.w > 992) p.x = 992 - p.w;
     if (p.y < 55) p.y = 55;
 
@@ -211,6 +214,21 @@
           p.y = pl.y - p.h; p.vy = 0; p.noChao = true;
         }
       }
+    }
+    // Rampa contínua no duto frontal (peX 728..788: y 423..526) + bancada direita sólida (peX >= 788: y 526)
+    const peX = p.x + p.w / 2;
+    if (peX > 728) {
+      const ySoloExt = peX >= 788 ? 526 : 423 + ((peX - 728) / 60) * (526 - 423);
+      if ((estavaNoChao && p.vy >= 0) || p.y + p.h >= ySoloExt) {
+        p.y = ySoloExt - p.h;
+        p.vy = 0;
+        p.noChao = true;
+      }
+    } else if (p.y + p.h > 492) {
+      // Trava absoluta de piso interno: impossível atravessar o chão do gabinete
+      p.y = 492 - p.h;
+      p.vy = 0;
+      p.noChao = true;
     }
     if (p.noChao && !estavaNoChao && vyAntes > 4) { p.squash = 1; A.tocar('aterrissar'); poeira(p.x + p.w / 2, p.y + p.h, 4); }
     if (p.noChao && Math.abs(p.vx) > 1) {
@@ -993,10 +1011,6 @@
     ctx.save();
     // Brilho ambiente bem discreto na bancada para dar charme na penumbra
     glow(fx + 4, fy - 14, J.kurama ? 44 : 28, 'rgba(239, 68, 68, A)', J.kurama ? 0.24 : 0.09);
-
-    // Pequena fresta/apoio sutil no painel frontal inferior (degrau de retorno)
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.75)';
-    ctx.fillRect(752, 474, 14, 4);
 
     // Sombra da raposinha na bancada
     ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
