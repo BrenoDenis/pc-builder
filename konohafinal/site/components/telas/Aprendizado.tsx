@@ -37,7 +37,7 @@ const ABAS_SECUNDARIAS: { id: AbaAprendizado; hash: string; rotulo: string; resu
 
 function abaDaRota(tela: string, ancora: string): AbaAprendizado {
   if (tela === 'quiz' || ancora === 'quiz') return 'quiz';
-  if (tela === 'jogo' || ['jogo', 'minigame', 'arcade'].includes(ancora)) return 'jogo';
+  if (tela === 'jogo' || ['jogo', 'minigame', 'arcade', 'estrada-dados', 'corrida-barramentos', 'operacao-gabinete'].includes(ancora)) return 'jogo';
   if (
     tela === 'aprender' ||
     ['aprender', 'desmonte', 'hero', 'explode', 'comparar', 'conexoes', 'resumo'].includes(ancora) ||
@@ -383,29 +383,29 @@ export default function Aprendizado() {
                         </svg>
                       </span>
                       <span className="mono rounded-full border border-[var(--line)] bg-[var(--ink)] px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[var(--lilac)]">
-                        Módulo 03 · Simulador 2D
+                        Módulo 03 · Hardware Quest
                       </span>
                     </div>
 
                     <h3 className="display mt-5 text-[1.25rem] font-[800] text-[var(--fg)]">
-                      Mini-game · Operação Gabinete
+                      Mini-games · Estrada de Dados & Gabinete
                     </h3>
                     <p className="mt-2.5 text-[0.92rem] leading-relaxed text-[var(--fg2)]">
-                      Entre no gabinete em visão lateral 2D com o técnico ninja. Escale cabos, utilize ferramentas de bancada, analise a telemetria e solucione 5 ordens de serviço reais de manutenção.
+                      Domine os barramentos de dados na rodovia interativa <strong>Estrada de Dados: A Corrida dos Barramentos</strong> (ISA, PCI e PCI Express) ou entre no gabinete 2D em <strong>Operação Gabinete</strong>.
                     </p>
 
                     <ul className="lista-pontos mt-4 space-y-1.5 text-[0.84rem] text-[var(--fg2)]">
-                      <li>5 fases: Energia, Memória, Temperatura, GPU e SSD</li>
-                      <li>Inventário de ferramentas, lente de zoom e telemetria real</li>
-                      <li>Recompensas em XP, K-Coins e 8 conquistas técnicas</li>
+                      <li>Estrada de Dados: largura (faixas), clock, gargalos e pistas PCIe</li>
+                      <li>Operação Gabinete: 5 fases de diagnóstico e manutenção 2D</li>
+                      <li>Recompensas integradas em XP, K-Coins e conquistas técnicas</li>
                     </ul>
                   </div>
 
                   <div className="mt-6 border-t border-[var(--line)] pt-4">
                     <div className="mb-3 flex items-center justify-between text-[0.78rem] text-[var(--muted)]">
-                      <span>Conquistas de bancada:</span>
+                      <span>Conquistas de jogo:</span>
                       <strong className="tnum font-semibold text-[var(--fg)]">
-                        {conquistasJogo}/8 desbloqueadas
+                        {conquistasJogo}/12 desbloqueadas
                       </strong>
                     </div>
                     <button
@@ -413,7 +413,7 @@ export default function Aprendizado() {
                       onClick={() => selecionarAba('jogo')}
                       className="btn btn-primario w-full"
                     >
-                      {montados.jogo ? 'Continuar Mini-game →' : 'Jogar Mini-game →'}
+                      {montados.jogo ? 'Continuar Mini-game →' : 'Jogar Estrada de Dados →'}
                     </button>
                   </div>
                 </article>

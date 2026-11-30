@@ -50,7 +50,7 @@ function telaDaAncora(ancora: string): Tela | null {
   if (['glossario', 'faq', 'artigos', 'como-usar'].includes(ancora)) return 'duvidas';
   if (ancora === 'escolha' || ancora === 'pcs-gamer' || ancora === 'viewer3d') return 'gamer';
   if (ancora === 'pcs-trabalho' || ancora === 'autocad') return 'trabalho';
-  if (ancora === 'arcade' || ancora === 'minigame') return 'jogo';
+  if (ancora === 'arcade' || ancora === 'minigame' || ancora === 'estrada-dados' || ancora === 'corrida-barramentos' || ancora === 'operacao-gabinete') return 'jogo';
   return null;
 }
 
