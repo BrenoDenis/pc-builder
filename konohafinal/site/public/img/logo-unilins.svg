@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Creator: CorelDRAW -->
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="211.073mm" height="67.7123mm" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="0 0 21127.74 6777.79"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+ xmlns:xodm="http://www.corel.com/coreldraw/odm/2003">
+ <defs>
+  <style type="text/css">
+   <![CDATA[
+    .fil0 {fill:#111147}
+    .fil1 {fill:url(#id0)}
+   ]]>
+  </style>
+  <linearGradient id="id0" gradientUnits="userSpaceOnUse" x1="3261.8" y1="4925.77" x2="48" y2="3386.41">
+   <stop offset="0" style="stop-opacity:1; stop-color:#C9611F"/>
+   <stop offset="0.2" style="stop-opacity:1; stop-color:#D26023"/>
+   <stop offset="0.545098" style="stop-opacity:1; stop-color:#E06F1F"/>
+   <stop offset="1" style="stop-opacity:1; stop-color:#EF7F1A"/>
+  </linearGradient>
+ </defs>
+ <g id="Camada_x0020_1">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+  <path class="fil0" d="M17864.51 6776.02c0,0 1592.86,3.88 1733.7,0.12 1285.4,44.28 1853.2,-1319.6 1343.78,-2171.24 -228.74,-258.39 -368.58,-621.25 -1503.11,-733.81 -661.03,-10.4 -597.59,-723.55 202.07,-681.88l881.64 -0.03 0.77 -1113.44 -1322.33 4.27c-1781.07,7.41 -1999.04,2910.65 253.58,2917.38 839.91,2.5 508.14,692.68 145.46,673.99l-1734.76 2.86 -0.79 1101.77zm-8962.25 -6776.02l1116.88 0 0 6761.42 -1116.88 0 0 -6761.42zm2214 2079.75l1116.88 0 0 4681.67 -1116.88 0 0 -4681.67zm-4449.79 8.67l1116.87 0 0 4681.68 -1116.87 0 0 -4681.68zm10004.51 4684.79c0,0 7.01,-2862.21 3.24,-3003.04 -57.66,-2329 -3320.92,-2233.49 -3315.07,0.55l-6.43 3002.49 1113.44 -0.78 0.15 -3003.95c-41.66,-799.64 1113.54,-836.34 1103.15,-0.16l-0.26 3004.11 1101.78 0.78zm-11151.21 -6.96c0,0 2.95,-2809.18 -0.81,-2950.02 -57.67,-2329 -3317.64,-2234.63 -3311.79,-0.59l1105.81 698.19 0 -699.07c-41.67,-799.65 1103.47,-836.55 1093.08,-0.38l-1.84 2951.1 1115.55 0.77z"/>
+  <path class="fil1" d="M1.1 2097.9c0,0 -2.94,2809.19 0.82,2950.01 57.67,2329.01 3317.63,2234.63 3311.78,0.6l-1105.82 -698.2 0 699.08c41.68,799.65 -1103.45,836.56 -1093.07,0.39l1.85 -2951.11 -1115.56 -0.77z"/>
+ </g>
+</svg>
