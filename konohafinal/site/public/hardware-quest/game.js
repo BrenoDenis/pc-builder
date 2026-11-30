@@ -168,8 +168,8 @@
     const dir = !travado && (keys.d || keys.arrowright);
     const correr = !!keys.shift;
     const vel = correr ? p.run : p.speed;
-    if (esq) { p.vx = -vel; p.dir = -1; p.walkFrame += correr ? 0.34 : 0.25; }
-    else if (dir) { p.vx = vel; p.dir = 1; p.walkFrame += correr ? 0.34 : 0.25; }
+    if (esq) { p.vx = -vel; p.dir = -1; p.walkFrame += correr ? 0.44 : 0.25; }
+    else if (dir) { p.vx = vel; p.dir = 1; p.walkFrame += correr ? 0.44 : 0.25; }
     else { p.vx *= 0.65; if (Math.abs(p.vx) < 0.1) { p.vx = 0; p.walkFrame = 0; } }
 
     const cima = !travado && (keys.w || keys.arrowup);
@@ -206,7 +206,11 @@
     if (p.noChao && !estavaNoChao && vyAntes > 4) { p.squash = 1; A.tocar('aterrissar'); poeira(p.x + p.w / 2, p.y + p.h, 4); }
     if (p.noChao && Math.abs(p.vx) > 1) {
       const passo = Math.floor(p.walkFrame / Math.PI);
-      if (passo !== p.passoAnt) { p.passoAnt = passo; A.tocar('passo'); }
+      if (passo !== p.passoAnt) {
+        p.passoAnt = passo;
+        A.tocar('passo');
+        if (correr) poeira(p.x + p.w / 2 - p.dir * 8, p.y + p.h, 2);
+      }
     }
     p.squash = Math.max(0, p.squash - 0.09);
 
@@ -938,25 +942,34 @@
     if (p.squash > 0) { sx = 1 + p.squash * 0.18; sy = 1 - p.squash * 0.16; }
     if (pose === 'jump') { sx = 0.94; sy = 1.06; }
     let bob = 0;
+    const narutoRun = pose === 'run';
     if (pose === 'idle') bob = Math.sin(t * 2.4) * 0.7;
     else if (pose === 'celebrate') bob = -Math.abs(Math.sin(t * 7)) * 7;
-    else if (pose === 'walk' || pose === 'run') bob = -Math.abs(Math.sin(p.walkFrame)) * 1.3;
+    else if (pose === 'walk') bob = -Math.abs(Math.sin(p.walkFrame)) * 1.3;
+    else if (narutoRun) bob = 2.2 - Math.abs(Math.sin(p.walkFrame)) * 1.5;
     ctx.translate(cx, py + h); ctx.scale(sx, sy); ctx.translate(-cx, -(py + h));
     ctx.translate(0, bob);
 
-    // cachecol laranja (original), tremula mais com o movimento
-    const vento = Math.min(1, Math.abs(p.vx) / 3 + (p.noChao ? 0 : 0.6));
-    ctx.fillStyle = '#ff6a13';
-    ctx.beginPath();
+    // Linhas sutis de vento/velocidade atrás do ninja na corrida Naruto (Shift + A/D)
     const sd = -p.dir;
-    ctx.moveTo(cx, py + 12);
-    ctx.quadraticCurveTo(cx + sd * (14 + vento * 6), py + 10 + Math.sin(t * (3 + vento * 6)) * 3, cx + sd * (18 + vento * 8), py + 18 + Math.cos(t * (3 + vento * 6)) * 2);
-    ctx.lineTo(cx + sd * 12, py + 20);
-    ctx.closePath(); ctx.fill();
+    if (narutoRun) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 106, 19, 0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
+      const off1 = (t * 60) % 10;
+      ctx.beginPath();
+      ctx.moveTo(cx + sd * (14 + off1 * 0.4), py + 8);
+      ctx.lineTo(cx + sd * (28 + off1 * 0.6), py + 8);
+      ctx.moveTo(cx + sd * (12 + ((off1 + 5) % 10) * 0.4), py + 20);
+      ctx.lineTo(cx + sd * (24 + ((off1 + 5) % 10) * 0.6), py + 20);
+      ctx.stroke();
+      ctx.restore();
+    }
 
-    // pernas
+    // pernas (sempre alinhadas ao quadril; passadas mais ágeis na corrida Naruto)
     let lA = 0, lB = 0, enc = 0;
-    if (pose === 'walk' || pose === 'run') { const amp = pose === 'run' ? 0.62 : 0.42; lA = Math.sin(p.walkFrame) * amp; lB = -lA; }
+    if (pose === 'walk' || narutoRun) { const amp = narutoRun ? 0.8 : 0.42; lA = Math.sin(p.walkFrame) * amp; lB = -lA; }
     else if (pose === 'jump') { enc = 3; lA = -0.35; lB = 0.25; }
     else if (pose === 'fall') { lA = 0.2; lB = -0.15; }
     else if (pose === 'climb') { lA = Math.sin(p.climbFrame * 2) * 0.4; lB = -lA; }
@@ -968,10 +981,39 @@
       ctx.restore();
     });
 
+    // Inclinação para frente do tronco, cabeça, cachecol e braços na corrida Naruto
+    ctx.save();
+    if (narutoRun) {
+      ctx.translate(cx, py + 24);
+      ctx.rotate(0.44 * p.dir);
+      ctx.translate(-cx, -(py + 24));
+    }
+
+    // cachecol laranja (original), estica na horizontal na corrida Naruto
+    const vento = Math.min(1, Math.abs(p.vx) / 3 + (p.noChao ? 0 : 0.6));
+    ctx.fillStyle = '#ff6a13';
+    ctx.beginPath();
+    ctx.moveTo(cx, py + 12);
+    if (narutoRun) {
+      const wave = Math.sin(t * 22) * 2.2;
+      ctx.quadraticCurveTo(cx + sd * 18, py + 9 + wave, cx + sd * 30, py + 11 - wave * 0.7);
+      ctx.lineTo(cx + sd * 21, py + 16);
+    } else {
+      ctx.quadraticCurveTo(cx + sd * (14 + vento * 6), py + 10 + Math.sin(t * (3 + vento * 6)) * 3, cx + sd * (18 + vento * 8), py + 18 + Math.cos(t * (3 + vento * 6)) * 2);
+      ctx.lineTo(cx + sd * 12, py + 20);
+    }
+    ctx.closePath(); ctx.fill();
+
     // braço de trás
     const ombroT = [cx - p.dir * 6, py + 15], ombroF = [cx + p.dir * 6, py + 15];
     let aT = 0.15, aF = -0.1 + Math.sin(t * 2.4) * 0.05;
-    if (pose === 'walk' || pose === 'run') { const k = pose === 'run' ? 1.4 : 1; aT = lA * k; aF = -lA * k; }
+    if (narutoRun) {
+      // Corrida do Naruto: ambos os braços esticados para trás!
+      const flutter = Math.sin(t * 20) * 0.06;
+      aT = -1.82 + flutter;
+      aF = -1.62 - flutter;
+    }
+    else if (pose === 'walk') { aT = lA; aF = -lA; }
     else if (pose === 'jump') { aT = 2.1; aF = 2.5; }
     else if (pose === 'fall') { aT = 2.7 + Math.sin(t * 20) * 0.25; aF = 2.9 - Math.sin(t * 20) * 0.25; }
     else if (pose === 'climb') { const s = Math.sin(p.climbFrame * 2) * 0.45; aT = 2.85 + s; aF = 2.85 - s; }
@@ -985,8 +1027,9 @@
       aF += Math.sin(t * (pose === 'tool' ? 14 : 8)) * 0.12;
       aT = 0.5;
     }
+    const compBraco = narutoRun ? 12.5 : 10;
     const braco = (o, ang) => {
-      const hx = o[0] + Math.sin(ang) * 10 * p.dir, hy = o[1] + Math.cos(ang) * 10;
+      const hx = o[0] + Math.sin(ang) * compBraco * p.dir, hy = o[1] + Math.cos(ang) * compBraco;
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(hx, hy); ctx.stroke();
       ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(hx, hy, 2.2, 0, TAU); ctx.fill();
@@ -1013,6 +1056,7 @@
     // braço da frente (+ ferramenta)
     const mao = braco(ombroF, aF);
     if (J.ferr && (pose === 'tool' || pose === 'idle' || pose === 'walk' || pose === 'interact')) desenharFerramentaNaMao(mao[0], mao[1], J.ferr, p.dir);
+    ctx.restore();
     ctx.restore();
   }
 
