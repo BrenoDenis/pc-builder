@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FASES_MAPA_QUIZ,
   PERGUNTAS_ATIVAS_QUIZ,
+  embaralharSemRepeticao,
+  obterPerguntasAtivasDaFase,
   type FaseMapaQuiz,
 } from '@/lib/konoha/quiz';
 import type { TemaQuiz } from '@/lib/konoha/tipos';
@@ -83,12 +85,11 @@ function calcularIndiceProgressoAtual(temas: Record<string, unknown>): number {
 }
 
 /**
- * Gera a Maratona utilizando EXCLUSIVAMENTE as 20 perguntas ativas do banco.
- * As 35 perguntas reservadas nunca são sorteadas nem expostas.
+ * Gera a Maratona utilizando EXCLUSIVAMENTE as perguntas ativas do banco (20 por módulo = 240 ativas).
+ * As 35 perguntas reservadas de cada módulo (420 no total) nunca são sorteadas nem expostas.
  */
 function gerarTemaMaratona(): TemaQuiz {
-  const embaralhadas = [...PERGUNTAS_ATIVAS_QUIZ]
-    .sort(() => Math.random() - 0.5)
+  const embaralhadas = embaralharSemRepeticao(PERGUNTAS_ATIVAS_QUIZ)
     .slice(0, 10)
     .map((p) => ({
       enunciado: p.enunciado,
@@ -733,10 +734,21 @@ export default function Quiz() {
 
   const iniciarFaseDoMapa = (fase: FaseMapaQuiz) => {
     const jaConcluida = Boolean(progresso.temas[fase.id]);
+    const perguntasAtivasDoModulo = embaralharSemRepeticao(obterPerguntasAtivasDaFase(fase.id)).map(
+      (q) => ({
+        enunciado: q.enunciado,
+        alternativas: q.alternativas,
+        correta: q.correta,
+        explicacao: q.explicacao,
+      })
+    );
     tocarSomInicioMissao();
     setFaseMapaAtiva(fase);
     setFaseAtivaEraNova(!jaConcluida);
-    setTemaAtivo(fase);
+    setTemaAtivo({
+      ...fase,
+      perguntas: perguntasAtivasDoModulo,
+    });
   };
 
   const handleSairDaArena = (concluiuPartida: boolean) => {
