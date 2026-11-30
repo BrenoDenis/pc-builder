@@ -38,6 +38,7 @@ const TELA = {
   equipe: Equipe,
   jogo: Aprendizado,
   'estrada-dados': Aprendizado,
+  batalha: Aprendizado,
 };
 
 /**

@@ -28,8 +28,11 @@ const Jogo = dynamic(() => import('@/components/telas/Jogo'), {
 const EstradaDeDados = dynamic(() => import('@/components/telas/EstradaDeDados'), {
   loading: () => <CarregandoModulo nome="Mini-game Estrada de Dados" />,
 });
+const BatalhaComputadores = dynamic(() => import('@/components/telas/BatalhaComputadores'), {
+  loading: () => <CarregandoModulo nome="Batalha de Computadores" />,
+});
 
-export type AbaAprendizado = 'central' | 'desmonte' | 'quiz' | 'jogo' | 'estrada';
+export type AbaAprendizado = 'central' | 'desmonte' | 'quiz' | 'jogo' | 'estrada' | 'batalha';
 
 const ABAS_SECUNDARIAS: { id: AbaAprendizado; hash: string; rotulo: string; resumo: string }[] = [
   { id: 'central', hash: 'aprendizado', rotulo: 'Central de Aprendizado', resumo: 'Visão geral dos módulos' },
@@ -37,10 +40,12 @@ const ABAS_SECUNDARIAS: { id: AbaAprendizado; hash: string; rotulo: string; resu
   { id: 'quiz', hash: 'quiz', rotulo: 'Quiz', resumo: 'Exame Ninja de Hardware' },
   { id: 'jogo', hash: 'jogo', rotulo: 'Mini-game Gabinete', resumo: 'Operação Gabinete 2D' },
   { id: 'estrada', hash: 'estrada-dados', rotulo: 'Mini-game Barramentos', resumo: 'Estrada de Dados' },
+  { id: 'batalha', hash: 'batalha', rotulo: 'Batalha de PCs', resumo: 'Duelo comparativo de hardware' },
 ];
 
 function abaDaRota(tela: string, ancora: string): AbaAprendizado {
   if (tela === 'quiz' || ancora === 'quiz') return 'quiz';
+  if (tela === 'batalha' || ['batalha', 'batalha-pcs', 'batalha-computadores'].includes(ancora)) return 'batalha';
   if (tela === 'estrada-dados' || ancora === 'estrada-dados' || ancora === 'corrida-barramentos') return 'estrada';
   if (tela === 'jogo' || ['jogo', 'minigame', 'arcade', 'operacao-gabinete'].includes(ancora)) return 'jogo';
   if (
@@ -64,6 +69,7 @@ export default function Aprendizado() {
     quiz: abaInicial === 'quiz',
     jogo: abaInicial === 'jogo',
     estrada: abaInicial === 'estrada',
+    batalha: abaInicial === 'batalha',
   }));
 
   // Preserva posição de rolagem e estado da cena 3D ao sair e voltar para "Desmonte e Aprenda"
@@ -208,7 +214,7 @@ export default function Aprendizado() {
                     Aprenda hardware <span className="text-gradient">explorando, testando e consertando.</span>
                   </h1>
                   <p className="subtitulo-tela mt-3">
-                    Reunimos as quatro modalidades educacionais da <strong>Konoha Hardware</strong> em um único ambiente. Alterne livremente entre a desmontagem 3D, o Quiz de Arquitetura e os dois mini-games práticos sem perder seu progresso.
+                    Reunimos as cinco modalidades educacionais da <strong>Konoha Hardware</strong> em um único ambiente. Alterne livremente entre a desmontagem 3D, o Quiz de Arquitetura, os mini-games práticos e a Batalha de Computadores sem perder seu progresso.
                   </p>
                 </div>
 
@@ -272,7 +278,7 @@ export default function Aprendizado() {
                 <div>
                   <span className="eyebrow">Escolha sua modalidade</span>
                   <h2 id="titulo-modalidades" className="mt-1 text-[1.35rem] font-extrabold text-[var(--fg)]">
-                    Quatro formas complementares de dominar um PC
+                    Cinco formas complementares de dominar um PC
                   </h2>
                 </div>
                 <p className="text-[0.86rem] text-[var(--muted)]">
@@ -468,6 +474,52 @@ export default function Aprendizado() {
                     </button>
                   </div>
                 </article>
+
+                {/* CARD 5: BATALHA DE COMPUTADORES */}
+                <article className="cartao neon-hover group flex flex-col justify-between p-6 md:col-span-2">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="grid h-12 w-12 place-items-center rounded-2xl border border-[rgba(255,106,19,0.35)] bg-[rgba(255,106,19,0.1)] text-[var(--lilac)]">
+                        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2" />
+                          <path d="M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2" />
+                        </svg>
+                      </span>
+                      <span className="mono rounded-full border border-[var(--line)] bg-[var(--ink)] px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[var(--lilac)]">
+                        Módulo 05 · Arena Comparativa
+                      </span>
+                    </div>
+
+                    <h3 className="display mt-5 text-[1.25rem] font-[800] text-[var(--fg)]">
+                      Batalha de Computadores
+                    </h3>
+                    <p className="mt-2.5 text-[0.92rem] leading-relaxed text-[var(--fg2)]">
+                      Coloque dois PCs frente a frente em desafios prontos (como <strong>8 GB vs 16 GB RAM</strong> ou <strong>Xeon + RX 580 vs Ryzen moderno</strong>) ou monte seu próprio confronto. Assista à montagem, aperte <strong>BATALHAR</strong> e entenda de forma rápida quem venceu e por quê.
+                    </p>
+
+                    <ul className="lista-pontos mt-4 grid gap-1.5 text-[0.84rem] text-[var(--fg2)] sm:grid-cols-3">
+                      <li>6 duelos prontos + modo personalizado com catálogo real</li>
+                      <li>Animação cartoon de confronto e veredito em 5 rounds</li>
+                      <li>Explicações expansíveis &ldquo;Entenda por quê&rdquo; e bônus de XP</li>
+                    </ul>
+                  </div>
+
+                  <div className="mt-6 border-t border-[var(--line)] pt-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
+                    <div className="mb-3 flex items-center gap-2 text-[0.78rem] text-[var(--muted)] sm:mb-0">
+                      <span>Modalidade:</span>
+                      <strong className="font-semibold text-[var(--fg)]">
+                        {montados.batalha ? 'Arena aberta' : 'Pronto para duelar'}
+                      </strong>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => selecionarAba('batalha')}
+                      className="btn btn-primario w-full sm:w-auto"
+                    >
+                      {montados.batalha ? 'Voltar à Batalha de PCs →' : 'Entrar na Batalha de PCs →'}
+                    </button>
+                  </div>
+                </article>
               </div>
             </section>
 
@@ -537,6 +589,21 @@ export default function Aprendizado() {
           <div className="gutter tela">
             <div className="mx-auto max-w-[1280px]">
               <EstradaDeDados />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VISÃO 5: BATALHA DE COMPUTADORES (Preservado no DOM após aberto) */}
+      {montados.batalha && (
+        <div
+          role="tabpanel"
+          aria-labelledby="tab-aprendizado-batalha"
+          className={aba === 'batalha' ? 'block' : 'hidden'}
+        >
+          <div className="gutter tela">
+            <div className="mx-auto max-w-[1240px]">
+              <BatalhaComputadores />
             </div>
           </div>
         </div>

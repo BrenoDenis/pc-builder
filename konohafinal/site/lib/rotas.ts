@@ -20,7 +20,8 @@ export type Tela =
   | 'duvidas'
   | 'equipe'
   | 'jogo'
-  | 'estrada-dados';
+  | 'estrada-dados'
+  | 'batalha';
 
 export const TELAS: { id: Tela; rotulo: string; titulo: string }[] = [
   { id: 'inicio', rotulo: 'Início', titulo: 'Konoha Hardware' },
@@ -32,6 +33,7 @@ export const TELAS: { id: Tela; rotulo: string; titulo: string }[] = [
   { id: 'quiz', rotulo: 'Quiz', titulo: 'Quiz de Hardware' },
   { id: 'jogo', rotulo: 'Mini-game Gabinete', titulo: 'Hardware Quest · Operação Gabinete' },
   { id: 'estrada-dados', rotulo: 'Mini-game Barramentos', titulo: 'Estrada de Dados · A Corrida dos Barramentos' },
+  { id: 'batalha', rotulo: 'Batalha de PCs', titulo: 'Batalha de Computadores · Arena Konoha' },
   { id: 'montar', rotulo: 'Monte seu PC', titulo: 'Montar seu PC' },
   { id: 'duvidas', rotulo: 'Dúvidas', titulo: 'Dúvidas e glossário' },
   { id: 'prontos', rotulo: 'PCs prontos', titulo: 'PCs prontos' },
@@ -39,7 +41,7 @@ export const TELAS: { id: Tela; rotulo: string; titulo: string }[] = [
 
 /** Verifica se a tela pertence ao ambiente unificado de Aprendizado. */
 export function ehTelaAprendizado(t: Tela): boolean {
-  return t === 'aprendizado' || t === 'aprender' || t === 'quiz' || t === 'jogo' || t === 'estrada-dados';
+  return t === 'aprendizado' || t === 'aprender' || t === 'quiz' || t === 'jogo' || t === 'estrada-dados' || t === 'batalha';
 }
 
 /** Em qual tela mora cada âncora interna. */
@@ -53,6 +55,7 @@ function telaDaAncora(ancora: string): Tela | null {
   if (ancora === 'escolha' || ancora === 'pcs-gamer' || ancora === 'viewer3d') return 'gamer';
   if (ancora === 'pcs-trabalho' || ancora === 'autocad') return 'trabalho';
   if (ancora === 'estrada-dados' || ancora === 'corrida-barramentos') return 'estrada-dados';
+  if (ancora === 'batalha' || ancora === 'batalha-pcs' || ancora === 'batalha-computadores') return 'batalha';
   if (ancora === 'arcade' || ancora === 'minigame' || ancora === 'operacao-gabinete') return 'jogo';
   return null;
 }

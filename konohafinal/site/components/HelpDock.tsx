@@ -67,6 +67,11 @@ const PASSOS: Record<Tela, [string, string][]> = {
     ['Missões e gargalos', 'Observe a vazão e evite congestionamento de pacotes entre CPU, RAM e periféricos para concluir os desafios.'],
     ['Recompensas', 'As conquistas, XP e K-Coins ganhos no minigame são salvos automaticamente no seu perfil Konoha.'],
   ],
+  batalha: [
+    ['Escolha os combatentes', 'Selecione um dos 6 duelos prontos ou monte sua própria comparação peça por peça.'],
+    ['Assista ao confronto', 'Acompanhe a montagem rápida e aperte BATALHAR para ver quem vence e por quê.'],
+    ['Aprenda no seu ritmo', 'Leia o resumo rápido dos 5 rounds e clique em "Entenda por quê" quando quiser se aprofundar.'],
+  ],
 };
 
 const ORDEM_ATALHO: Tela[] = ['inicio', 'aprender', 'montar', 'prontos', 'quiz', 'duvidas'];
