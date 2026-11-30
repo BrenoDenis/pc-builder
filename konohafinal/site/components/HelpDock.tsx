@@ -62,6 +62,11 @@ const PASSOS: Record<Tela, [string, string][]> = {
     ['Diagnóstico em 5 fases', 'Leia o PDA no canto esquerdo, observe a telemetria e o monitor do cliente, e pressione E nos componentes para diagnosticar e consertar.'],
     ['Dicas, pausa e recompensas', 'Aperte H para dicas progressivas, I para o modo Raio-X e Esc para pausar. Seu XP e K-Coins são salvos na sua conta Konoha.'],
   ],
+  'estrada-dados': [
+    ['Estrada de Dados (Barramentos)', 'Compare ISA, PCI e PCI Express na prática ajustando largura de barramento (faixas), clock e pistas PCIe.'],
+    ['Missões e gargalos', 'Observe a vazão e evite congestionamento de pacotes entre CPU, RAM e periféricos para concluir os desafios.'],
+    ['Recompensas', 'As conquistas, XP e K-Coins ganhos no minigame são salvos automaticamente no seu perfil Konoha.'],
+  ],
 };
 
 const ORDEM_ATALHO: Tela[] = ['inicio', 'aprender', 'montar', 'prontos', 'quiz', 'duvidas'];

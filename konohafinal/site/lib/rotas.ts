@@ -19,7 +19,8 @@ export type Tela =
   | 'quiz'
   | 'duvidas'
   | 'equipe'
-  | 'jogo';
+  | 'jogo'
+  | 'estrada-dados';
 
 export const TELAS: { id: Tela; rotulo: string; titulo: string }[] = [
   { id: 'inicio', rotulo: 'Início', titulo: 'Konoha Hardware' },
@@ -29,7 +30,8 @@ export const TELAS: { id: Tela; rotulo: string; titulo: string }[] = [
   { id: 'equipe', rotulo: 'Sobre o Projeto', titulo: 'Sobre o Projeto' },
   { id: 'aprender', rotulo: 'Desmonte e Aprenda', titulo: 'Desmonte e Aprenda · Anatomia do PC' },
   { id: 'quiz', rotulo: 'Quiz', titulo: 'Quiz de Hardware' },
-  { id: 'jogo', rotulo: 'Mini-game', titulo: 'Hardware Quest · Operação Gabinete' },
+  { id: 'jogo', rotulo: 'Mini-game Gabinete', titulo: 'Hardware Quest · Operação Gabinete' },
+  { id: 'estrada-dados', rotulo: 'Mini-game Barramentos', titulo: 'Estrada de Dados · A Corrida dos Barramentos' },
   { id: 'montar', rotulo: 'Monte seu PC', titulo: 'Montar seu PC' },
   { id: 'duvidas', rotulo: 'Dúvidas', titulo: 'Dúvidas e glossário' },
   { id: 'prontos', rotulo: 'PCs prontos', titulo: 'PCs prontos' },
@@ -37,7 +39,7 @@ export const TELAS: { id: Tela; rotulo: string; titulo: string }[] = [
 
 /** Verifica se a tela pertence ao ambiente unificado de Aprendizado. */
 export function ehTelaAprendizado(t: Tela): boolean {
-  return t === 'aprendizado' || t === 'aprender' || t === 'quiz' || t === 'jogo';
+  return t === 'aprendizado' || t === 'aprender' || t === 'quiz' || t === 'jogo' || t === 'estrada-dados';
 }
 
 /** Em qual tela mora cada âncora interna. */
@@ -50,7 +52,8 @@ function telaDaAncora(ancora: string): Tela | null {
   if (['glossario', 'faq', 'artigos', 'como-usar'].includes(ancora)) return 'duvidas';
   if (ancora === 'escolha' || ancora === 'pcs-gamer' || ancora === 'viewer3d') return 'gamer';
   if (ancora === 'pcs-trabalho' || ancora === 'autocad') return 'trabalho';
-  if (ancora === 'arcade' || ancora === 'minigame' || ancora === 'estrada-dados' || ancora === 'corrida-barramentos' || ancora === 'operacao-gabinete') return 'jogo';
+  if (ancora === 'estrada-dados' || ancora === 'corrida-barramentos') return 'estrada-dados';
+  if (ancora === 'arcade' || ancora === 'minigame' || ancora === 'operacao-gabinete') return 'jogo';
   return null;
 }
 

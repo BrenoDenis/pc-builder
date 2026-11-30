@@ -37,6 +37,7 @@ const TELA = {
   duvidas: Duvidas,
   equipe: Equipe,
   jogo: Aprendizado,
+  'estrada-dados': Aprendizado,
 };
 
 /**

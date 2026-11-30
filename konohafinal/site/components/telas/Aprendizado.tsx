@@ -25,19 +25,24 @@ const Quiz = dynamic(() => import('@/components/telas/Quiz'), {
 const Jogo = dynamic(() => import('@/components/telas/Jogo'), {
   loading: () => <CarregandoModulo nome="Mini-game Operação Gabinete" />,
 });
+const EstradaDeDados = dynamic(() => import('@/components/telas/EstradaDeDados'), {
+  loading: () => <CarregandoModulo nome="Mini-game Estrada de Dados" />,
+});
 
-export type AbaAprendizado = 'central' | 'desmonte' | 'quiz' | 'jogo';
+export type AbaAprendizado = 'central' | 'desmonte' | 'quiz' | 'jogo' | 'estrada';
 
 const ABAS_SECUNDARIAS: { id: AbaAprendizado; hash: string; rotulo: string; resumo: string }[] = [
   { id: 'central', hash: 'aprendizado', rotulo: 'Central de Aprendizado', resumo: 'Visão geral dos módulos' },
   { id: 'desmonte', hash: 'aprender', rotulo: 'Desmonte e Aprenda', resumo: 'Anatomia 3D do PC' },
   { id: 'quiz', hash: 'quiz', rotulo: 'Quiz', resumo: 'Exame Ninja de Hardware' },
-  { id: 'jogo', hash: 'jogo', rotulo: 'Mini-game', resumo: 'Operação Gabinete 2D' },
+  { id: 'jogo', hash: 'jogo', rotulo: 'Mini-game Gabinete', resumo: 'Operação Gabinete 2D' },
+  { id: 'estrada', hash: 'estrada-dados', rotulo: 'Mini-game Barramentos', resumo: 'Estrada de Dados' },
 ];
 
 function abaDaRota(tela: string, ancora: string): AbaAprendizado {
   if (tela === 'quiz' || ancora === 'quiz') return 'quiz';
-  if (tela === 'jogo' || ['jogo', 'minigame', 'arcade', 'estrada-dados', 'corrida-barramentos', 'operacao-gabinete'].includes(ancora)) return 'jogo';
+  if (tela === 'estrada-dados' || ancora === 'estrada-dados' || ancora === 'corrida-barramentos') return 'estrada';
+  if (tela === 'jogo' || ['jogo', 'minigame', 'arcade', 'operacao-gabinete'].includes(ancora)) return 'jogo';
   if (
     tela === 'aprender' ||
     ['aprender', 'desmonte', 'hero', 'explode', 'comparar', 'conexoes', 'resumo'].includes(ancora) ||
@@ -58,6 +63,7 @@ export default function Aprendizado() {
     desmonte: abaInicial === 'desmonte',
     quiz: abaInicial === 'quiz',
     jogo: abaInicial === 'jogo',
+    estrada: abaInicial === 'estrada',
   }));
 
   // Preserva posição de rolagem e estado da cena 3D ao sair e voltar para "Desmonte e Aprenda"
@@ -202,7 +208,7 @@ export default function Aprendizado() {
                     Aprenda hardware <span className="text-gradient">explorando, testando e consertando.</span>
                   </h1>
                   <p className="subtitulo-tela mt-3">
-                    Reunimos as três modalidades educacionais da <strong>Konoha Hardware</strong> em um único ambiente. Alterne livremente entre a desmontagem 3D, o Quiz de Arquitetura e o Mini-game de manutenção sem perder seu progresso.
+                    Reunimos as quatro modalidades educacionais da <strong>Konoha Hardware</strong> em um único ambiente. Alterne livremente entre a desmontagem 3D, o Quiz de Arquitetura e os dois mini-games práticos sem perder seu progresso.
                   </p>
                 </div>
 
@@ -266,7 +272,7 @@ export default function Aprendizado() {
                 <div>
                   <span className="eyebrow">Escolha sua modalidade</span>
                   <h2 id="titulo-modalidades" className="mt-1 text-[1.35rem] font-extrabold text-[var(--fg)]">
-                    Três formas complementares de dominar um PC
+                    Quatro formas complementares de dominar um PC
                   </h2>
                 </div>
                 <p className="text-[0.86rem] text-[var(--muted)]">
@@ -274,7 +280,7 @@ export default function Aprendizado() {
                 </p>
               </div>
 
-              <div className="mt-5 grid gap-6 lg:grid-cols-3">
+              <div className="mt-5 grid gap-6 md:grid-cols-2">
                 {/* CARD 1: DESMONTE E APRENDA */}
                 <article className="cartao neon-hover group flex flex-col justify-between p-6">
                   <div>
@@ -372,7 +378,7 @@ export default function Aprendizado() {
                   </div>
                 </article>
 
-                {/* CARD 3: MINI-GAME */}
+                {/* CARD 3: MINI-GAME OPERAÇÃO GABINETE */}
                 <article className="cartao neon-hover group flex flex-col justify-between p-6">
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -383,27 +389,27 @@ export default function Aprendizado() {
                         </svg>
                       </span>
                       <span className="mono rounded-full border border-[var(--line)] bg-[var(--ink)] px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[var(--lilac)]">
-                        Módulo 03 · Hardware Quest
+                        Módulo 03 · Simulador 2D
                       </span>
                     </div>
 
                     <h3 className="display mt-5 text-[1.25rem] font-[800] text-[var(--fg)]">
-                      Mini-games · Estrada de Dados & Gabinete
+                      Mini-game · Operação Gabinete
                     </h3>
                     <p className="mt-2.5 text-[0.92rem] leading-relaxed text-[var(--fg2)]">
-                      Domine os barramentos de dados na rodovia interativa <strong>Estrada de Dados: A Corrida dos Barramentos</strong> (ISA, PCI e PCI Express) ou entre no gabinete 2D em <strong>Operação Gabinete</strong>.
+                      Entre no gabinete em visão lateral 2D com o técnico ninja. Escale cabos, utilize ferramentas de bancada, analise a telemetria e solucione 5 ordens de serviço reais de manutenção.
                     </p>
 
                     <ul className="lista-pontos mt-4 space-y-1.5 text-[0.84rem] text-[var(--fg2)]">
-                      <li>Estrada de Dados: largura (faixas), clock, gargalos e pistas PCIe</li>
-                      <li>Operação Gabinete: 5 fases de diagnóstico e manutenção 2D</li>
-                      <li>Recompensas integradas em XP, K-Coins e conquistas técnicas</li>
+                      <li>5 fases: Energia, Memória, Temperatura, GPU e SSD</li>
+                      <li>Inventário de ferramentas, lente de zoom e telemetria real</li>
+                      <li>Recompensas em XP, K-Coins e conquistas técnicas</li>
                     </ul>
                   </div>
 
                   <div className="mt-6 border-t border-[var(--line)] pt-4">
                     <div className="mb-3 flex items-center justify-between text-[0.78rem] text-[var(--muted)]">
-                      <span>Conquistas de jogo:</span>
+                      <span>Conquistas de bancada:</span>
                       <strong className="tnum font-semibold text-[var(--fg)]">
                         {conquistasJogo}/12 desbloqueadas
                       </strong>
@@ -413,7 +419,52 @@ export default function Aprendizado() {
                       onClick={() => selecionarAba('jogo')}
                       className="btn btn-primario w-full"
                     >
-                      {montados.jogo ? 'Continuar Mini-game →' : 'Jogar Estrada de Dados →'}
+                      {montados.jogo ? 'Continuar Operação Gabinete →' : 'Jogar Operação Gabinete →'}
+                    </button>
+                  </div>
+                </article>
+
+                {/* CARD 4: MINI-GAME ESTRADA DE DADOS (BARRAMENTOS) */}
+                <article className="cartao neon-hover group flex flex-col justify-between p-6">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="grid h-12 w-12 place-items-center rounded-2xl border border-[rgba(255,106,19,0.35)] bg-[rgba(255,106,19,0.1)] text-[var(--lilac)]">
+                        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <path d="M4 19 9 5M20 19l-5-14M12 6v2M12 11v2M12 16v3" />
+                        </svg>
+                      </span>
+                      <span className="mono rounded-full border border-[var(--line)] bg-[var(--ink)] px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[var(--lilac)]">
+                        Módulo 04 · Barramentos
+                      </span>
+                    </div>
+
+                    <h3 className="display mt-5 text-[1.25rem] font-[800] text-[var(--fg)]">
+                      Mini-game · Estrada de Dados
+                    </h3>
+                    <p className="mt-2.5 text-[0.92rem] leading-relaxed text-[var(--fg2)]">
+                      Domine os barramentos do computador em <strong>Estrada de Dados: A Corrida dos Barramentos</strong>. Compare ISA, PCI e PCI Express na prática controlando faixas, clock e vazão sem causar gargalos.
+                    </p>
+
+                    <ul className="lista-pontos mt-4 space-y-1.5 text-[0.84rem] text-[var(--fg2)]">
+                      <li>Largura de barramento (faixas), clock e pistas PCIe</li>
+                      <li>Missões práticas com simulação de pacotes CPU ↔ RAM</li>
+                      <li>Recompensas integradas em XP, K-Coins e conquistas</li>
+                    </ul>
+                  </div>
+
+                  <div className="mt-6 border-t border-[var(--line)] pt-4">
+                    <div className="mb-3 flex items-center justify-between text-[0.78rem] text-[var(--muted)]">
+                      <span>Modalidade:</span>
+                      <strong className="font-semibold text-[var(--fg)]">
+                        {montados.estrada ? 'Rodovia de barramentos ativa' : 'Pronto para correr'}
+                      </strong>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => selecionarAba('estrada')}
+                      className="btn btn-primario w-full"
+                    >
+                      {montados.estrada ? 'Continuar Estrada de Dados →' : 'Jogar Estrada de Dados →'}
                     </button>
                   </div>
                 </article>
@@ -465,7 +516,7 @@ export default function Aprendizado() {
         </div>
       )}
 
-      {/* VISÃO 3: MINI-GAME (Preservado no DOM após aberto) */}
+      {/* VISÃO 3: MINI-GAME OPERAÇÃO GABINETE (Preservado no DOM após aberto) */}
       {montados.jogo && (
         <div
           role="tabpanel"
@@ -473,6 +524,21 @@ export default function Aprendizado() {
           className={aba === 'jogo' ? 'block' : 'hidden'}
         >
           <Jogo />
+        </div>
+      )}
+
+      {/* VISÃO 4: MINI-GAME ESTRADA DE DADOS / BARRAMENTOS (Preservado no DOM após aberto) */}
+      {montados.estrada && (
+        <div
+          role="tabpanel"
+          aria-labelledby="tab-aprendizado-estrada"
+          className={aba === 'estrada' ? 'block' : 'hidden'}
+        >
+          <div className="gutter tela">
+            <div className="mx-auto max-w-[1280px]">
+              <EstradaDeDados />
+            </div>
+          </div>
         </div>
       )}
     </div>
