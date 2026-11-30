@@ -170,63 +170,67 @@ export default function Equipe() {
           <div className="relative overflow-hidden rounded-[24px] border-[1.5px] border-[#111] bg-white p-6 shadow-[6px_6px_0_var(--violet)] sm:p-9">
             <div className="bg-pcb pointer-events-none absolute inset-0 opacity-45" aria-hidden />
             <div className="relative">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <a
-                    href="https://unilins.edu.br/graduacao/engenharia-de-software/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="eyebrow inline-flex items-center gap-1 underline-offset-4 hover:underline"
-                    title="Acessar a página oficial do curso de Engenharia de Software na UniLins"
-                  >
-                    <span>Projeto Acadêmico · Estudante de Engenharia de Software na UniLins</span>
-                    <span aria-hidden>↗</span>
-                  </a>
-                  <span className="mono rounded-full border border-[rgba(255,106,19,0.4)] bg-[rgba(255,106,19,0.1)] px-2.5 py-0.5 text-[0.68rem] font-bold uppercase tracking-wider text-[var(--lilac)]">
-                    Vila da Folha · Hardware Quest
-                  </span>
-                </div>
-
-                {/* Logo da UniLins sem fundo + quadradinho clicável "Sobre a UniLins" */}
-                <a
-                  href="https://unilins.edu.br/historia/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-3 rounded-2xl border border-[rgba(17,17,17,0.18)] bg-white/95 px-3.5 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#ff6a13] hover:shadow-md"
-                  title="Conhecer a história e informações institucionais da UniLins"
-                >
-                  <img
-                    src="/img/logo-unilins.svg"
-                    alt="Logo da UniLins"
-                    className="h-7 w-auto object-contain sm:h-8"
-                  />
-                  <span className="mono inline-flex items-center gap-1 rounded-lg border border-[rgba(255,106,19,0.4)] bg-[rgba(255,106,19,0.1)] px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wider text-[var(--lilac)] transition-colors group-hover:bg-[#ff6a13] group-hover:text-white">
-                    <span>Sobre a UniLins</span>
-                    <span aria-hidden>↗</span>
-                  </span>
-                </a>
-              </div>
-
-              <div className="mt-3 flex flex-wrap items-center gap-4">
-                <h1 id="titulo-sobre-projeto" className="titulo-tela">
-                  <span className="text-gradient">Hardware Quest</span> - Simulador Interativo
-                </h1>
-              </div>
-
-              <p className="mt-3 max-w-[74ch] text-[1rem] leading-relaxed text-[var(--fg2)] sm:text-[1.05rem]">
-                O <strong>Hardware Quest - Simulador Interativo (Konoha Hardware)</strong> é uma plataforma web
-                educacional de montagem de computadores desenvolvida por{' '}
+              <div className="flex flex-wrap items-center gap-2">
                 <a
                   href="https://unilins.edu.br/graduacao/engenharia-de-software/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-[var(--lilac)] underline decoration-[rgba(177,58,10,0.45)] underline-offset-4 transition-colors hover:text-[#ff6a13] hover:decoration-[#ff6a13]"
+                  className="eyebrow inline-flex items-center gap-1 underline-offset-4 hover:underline"
+                  title="Acessar a página oficial do curso de Engenharia de Software na UniLins"
                 >
-                  Estudantes de Engenharia de Software da UniLins ↗
+                  <span>Projeto Acadêmico · Estudante de Engenharia de Software na UniLins</span>
+                  <span aria-hidden>↗</span>
                 </a>
-                . Ele unifica o estudo visual de <strong>Arquitetura da Computação</strong> com uma ferramenta prática
-                que orienta a escolha de peças reais e valida automaticamente a compatibilidade do conjunto.
-              </p>
+                <span className="mono rounded-full border border-[rgba(255,106,19,0.4)] bg-[rgba(255,106,19,0.1)] px-2.5 py-0.5 text-[0.68rem] font-bold uppercase tracking-wider text-[var(--lilac)]">
+                  Vila da Folha · Hardware Quest
+                </span>
+              </div>
+
+              <h1 id="titulo-sobre-projeto" className="titulo-tela mt-3">
+                <span className="text-gradient">Hardware Quest</span> - Simulador Interativo
+              </h1>
+
+              {/* Descrição à esquerda + Card destacado "Sobre a UniLins" à direita */}
+              <div className="mt-4 grid items-center gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.85fr)]">
+                <p className="text-[1rem] leading-relaxed text-[var(--fg2)] sm:text-[1.05rem]">
+                  O <strong>Hardware Quest - Simulador Interativo (Konoha Hardware)</strong> é uma plataforma web
+                  educacional de montagem de computadores desenvolvida por{' '}
+                  <a
+                    href="https://unilins.edu.br/graduacao/engenharia-de-software/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-[var(--lilac)] underline decoration-[rgba(177,58,10,0.45)] underline-offset-4 transition-colors hover:text-[#ff6a13] hover:decoration-[#ff6a13]"
+                  >
+                    Estudantes de Engenharia de Software da UniLins ↗
+                  </a>
+                  . Ele unifica o estudo visual de <strong>Arquitetura da Computação</strong> com uma ferramenta prática
+                  que orienta a escolha de peças reais e valida automaticamente a compatibilidade do conjunto.
+                </p>
+
+                <a
+                  href="https://unilins.edu.br/historia/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex flex-col justify-between rounded-2xl border-[1.5px] border-[rgba(17,17,17,0.18)] bg-[var(--ink)]/95 p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff6a13] hover:bg-white hover:shadow-[4px_4px_0_var(--violet)] sm:p-5"
+                  title="Conhecer a história e informações institucionais da UniLins"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <img
+                      src="/img/logo-unilins.svg"
+                      alt="Logo da UniLins"
+                      className="h-8 w-auto object-contain sm:h-9"
+                    />
+                    <span className="mono inline-flex items-center gap-1 rounded-lg border border-[rgba(255,106,19,0.45)] bg-[rgba(255,106,19,0.12)] px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wider text-[var(--lilac)] transition-colors group-hover:bg-[#ff6a13] group-hover:text-white">
+                      <span>Sobre a UniLins</span>
+                      <span aria-hidden>↗</span>
+                    </span>
+                  </div>
+                  <p className="mt-3 text-[0.82rem] leading-relaxed text-[var(--fg2)]">
+                    <strong>Centro Universitário de Lins</strong> — instituição mantida pela FPTE com tradição em
+                    engenharia, tecnologia e formação de profissionais de inovação.
+                  </p>
+                </a>
+              </div>
 
               {/* Métricas reais da plataforma */}
               <dl className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
