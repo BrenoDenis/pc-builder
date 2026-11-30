@@ -61,6 +61,32 @@ export interface FrenteProjetoInfo {
   };
 }
 
+export interface LiderGeralInfo {
+  id: string;
+  nome: string;
+  iniciais: string;
+  cargo: string;
+  /** Caminho relativo em public/ (ex.: 'img/equipe/guilherme.webp'). Deixe indefinido para usar o espaço reservado. */
+  foto?: string;
+  descricao: string;
+  responsabilidades: string[];
+  complemento?: string;
+}
+
+export const LIDER_GERAL_PROJETO: LiderGeralInfo = {
+  id: 'guilherme-zanberzi',
+  nome: 'Guilherme Zanberzi',
+  iniciais: 'GZ',
+  cargo: 'Líder Geral do Projeto',
+  descricao:
+    'Responsável pela coordenação geral do Hardware Quest, promovendo o alinhamento estratégico entre as frentes de Desenvolvimento, Documentação e GitHub e acompanhando a evolução integrada das entregas do projeto.',
+  responsabilidades: [
+    'Coordenação geral e visão estratégica da plataforma',
+    'Integração e alinhamento entre Desenvolvimento, Documentação e GitHub',
+    'Acompanhamento das metas, prazos e qualidade global das entregas',
+  ],
+};
+
 export const REPOSITORIO_GITHUB_URL = 'https://github.com/ViniciusEstev3s/pc-builder';
 
 export const METRICAS_PROJETO = [
