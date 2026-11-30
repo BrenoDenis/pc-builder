@@ -74,8 +74,8 @@ export interface LiderGeralInfo {
 }
 
 export const LIDER_GERAL_PROJETO: LiderGeralInfo = {
-  id: 'guilherme-zanberzi',
-  nome: 'Guilherme Zanberzi',
+  id: 'guilherme-zamberse',
+  nome: 'Guilherme Zamberse',
   iniciais: 'GZ',
   cargo: 'Líder Geral do Projeto',
   descricao:
