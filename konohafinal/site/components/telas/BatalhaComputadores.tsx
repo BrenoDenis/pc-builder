@@ -142,21 +142,38 @@ function IlustracaoGabinete({
         </div>
       )}
 
-      {/* Fumaça cômica saindo do PC perdedor */}
+      {/* Fumaça estilo anime Naruto saindo do PC perdedor */}
       {ehPerdedor && (
-        <div className="pointer-events-none absolute -top-2 right-3 z-20 flex flex-col items-center" aria-hidden>
-          <span
-            className={`h-4 w-4 rounded-full bg-slate-400/70 blur-[1px] ${modoLeve ? '' : 'batalha-fumaca-1'}`}
-          />
-          <span
-            className={`-mt-1 ml-3 h-5 w-5 rounded-full bg-slate-500/60 blur-[1px] ${modoLeve ? '' : 'batalha-fumaca-2'}`}
-          />
+        <div className="pointer-events-none absolute -top-5 right-1 z-20 flex flex-col items-center" aria-hidden>
+          <svg
+            viewBox="0 0 48 36"
+            className={`h-8 w-10 drop-shadow-sm ${modoLeve ? '' : 'batalha-fumaca-1'}`}
+          >
+            <g fill="#f8f6f2" stroke="#111111" strokeWidth="2.4" strokeLinejoin="round">
+              <circle cx="15" cy="21" r="8" />
+              <circle cx="25" cy="15" r="10" />
+              <circle cx="34" cy="21" r="7.5" />
+            </g>
+            <path d="M21 17 C23 13, 28 13, 29 17 C30 20, 25 22, 23 19" fill="none" stroke="#111111" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          <svg
+            viewBox="0 0 40 32"
+            className={`-mt-2 ml-5 h-6 w-8 opacity-85 ${modoLeve ? '' : 'batalha-fumaca-2'}`}
+          >
+            <g fill="#eef2f6" stroke="#111111" strokeWidth="2.2" strokeLinejoin="round">
+              <circle cx="14" cy="18" r="7" />
+              <circle cx="23" cy="14" r="8.5" />
+              <circle cx="30" cy="19" r="6" />
+            </g>
+          </svg>
         </div>
       )}
 
       {/* SVG do Gabinete */}
       <div
         className={`relative w-full rounded-2xl p-2 transition-shadow duration-500 ${
+          fase === 'batalhando' && !modoLeve ? 'batalha-pc-shake' : ''
+        } ${
           ehVencedor
             ? 'shadow-[0_0_0_2px_#ff6a13,0_16px_36px_-10px_rgba(255,106,19,0.45)]'
             : ehPerdedor
@@ -341,7 +358,7 @@ function IlustracaoGabinete({
 }
 
 /**
- * Animação Cartoon da Batalha (Nuvem de poeira giratória + peças voando + POW! CLACK! BZZT!)
+ * Animação Cartoon da Batalha (Fumaça estilo Naruto Jutsu + Kunai / Shuriken / peças voando + POW! POOF! CLACK! BZZT!)
  */
 function NuvemBatalhaCartoon({ modoLeve }: { modoLeve: boolean }) {
   if (modoLeve) {
@@ -356,61 +373,131 @@ function NuvemBatalhaCartoon({ modoLeve }: { modoLeve: boolean }) {
   }
 
   return (
-    <div className="relative flex h-[220px] w-[260px] items-center justify-center sm:h-[250px] sm:w-[320px]" aria-live="polite">
-      {/* Onomatopeias animadas */}
+    <div className="relative flex h-[230px] w-[270px] items-center justify-center sm:h-[260px] sm:w-[330px]" aria-live="polite">
+      {/* Onomatopeias animadas (estilo anime/jogos Naruto + cartoon) */}
       <span className="batalha-pop-1 display absolute -top-2 left-2 z-30 -rotate-12 rounded-xl border-2 border-[#111] bg-[#ff6a13] px-3 py-1 text-sm font-black text-white shadow-[3px_3px_0_#111]">
+        POOF!
+      </span>
+      <span className="batalha-pop-2 display absolute right-0 top-3 z-30 rotate-12 rounded-xl border-2 border-[#111] bg-[#fbbf24] px-3 py-1 text-sm font-black text-[#111] shadow-[3px_3px_0_#111]">
         POW!
       </span>
-      <span className="batalha-pop-2 display absolute right-0 top-4 z-30 rotate-12 rounded-xl border-2 border-[#111] bg-[#fbbf24] px-3 py-1 text-sm font-black text-[#111] shadow-[3px_3px_0_#111]">
-        CLACK!
-      </span>
-      <span className="batalha-pop-3 display absolute bottom-2 left-4 z-30 rotate-6 rounded-xl border-2 border-[#111] bg-[#38bdf8] px-3 py-1 text-sm font-black text-[#111] shadow-[3px_3px_0_#111]">
+      <span className="batalha-pop-3 display absolute bottom-2 left-3 z-30 rotate-6 rounded-xl border-2 border-[#111] bg-[#38bdf8] px-3 py-1 text-sm font-black text-[#111] shadow-[3px_3px_0_#111]">
         BZZT!
       </span>
-      <span className="batalha-pop-4 display absolute bottom-4 right-4 z-30 -rotate-6 rounded-xl border-2 border-[#111] bg-white px-2.5 py-0.5 text-xs font-black text-[#b13a0a] shadow-[3px_3px_0_#111]">
-        CRASH!
+      <span className="batalha-pop-4 display absolute bottom-3 right-3 z-30 -rotate-6 rounded-xl border-2 border-[#111] bg-white px-2.5 py-0.5 text-xs font-black text-[#b13a0a] shadow-[3px_3px_0_#111]">
+        CLACK!
       </span>
 
-      {/* Peças cômicas voando (parafuso, RAM, faísca, estrela) */}
+      {/* Kunai ninja voando da nuvem */}
+      <svg
+        viewBox="0 0 64 24"
+        className="batalha-kunai absolute right-2 top-8 z-30 h-6 w-14 drop-shadow"
+        aria-hidden
+      >
+        {/* Argola da kunai */}
+        <circle cx="8" cy="12" r="4.5" fill="none" stroke="#111111" strokeWidth="2.8" />
+        {/* Cabo com faixa branca */}
+        <rect x="13" y="9.5" width="14" height="5" rx="1.5" fill="#f8fafc" stroke="#111111" strokeWidth="2" />
+        <path d="M17 9.5v5M21 9.5v5M25 9.5v5" stroke="#111111" strokeWidth="1.4" />
+        {/* Lâmina metálica */}
+        <polygon points="27,12 36,4 61,12 36,20" fill="#cbd5e1" stroke="#111111" strokeWidth="2.2" strokeLinejoin="round" />
+        <line x1="36" y1="12" x2="58" y2="12" stroke="#475569" strokeWidth="1.4" />
+      </svg>
+
+      {/* Shuriken ninja girando */}
+      <svg
+        viewBox="0 0 40 40"
+        className="batalha-shuriken absolute bottom-8 left-4 z-30 h-8 w-8 drop-shadow"
+        aria-hidden
+      >
+        <path
+          d="M20 2 L24 15 L38 20 L24 25 L20 38 L16 25 L2 20 L16 15 Z"
+          fill="#94a3b8"
+          stroke="#111111"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <circle cx="20" cy="20" r="3.8" fill="#ffffff" stroke="#111111" strokeWidth="2" />
+      </svg>
+
+      {/* Peças cômicas voando junto (parafuso, faísca de chakra, cabo) */}
       <span className="batalha-voar-1 absolute left-6 top-10 z-20 text-xl" aria-hidden>
         🔩
       </span>
-      <span className="batalha-voar-2 absolute right-6 top-14 z-20 text-xl" aria-hidden>
+      <span className="batalha-voar-2 absolute right-8 bottom-12 z-20 text-xl" aria-hidden>
         ⚡
       </span>
-      <span className="batalha-voar-3 absolute bottom-10 left-10 z-20 text-lg" aria-hidden>
-        ⭐
-      </span>
-      <span className="batalha-voar-4 absolute bottom-12 right-10 z-20 text-lg" aria-hidden>
+      <span className="batalha-voar-4 absolute left-10 bottom-14 z-20 text-lg" aria-hidden>
         🔌
       </span>
 
-      {/* Nuvem de poeira cartoon SVG giratória */}
-      <svg viewBox="0 0 240 200" className="batalha-nuvem-spin h-48 w-56 drop-shadow-md sm:h-56 sm:w-64" aria-hidden>
-        <g fill="#f1ece6" stroke="#111111" strokeWidth="4" strokeLinejoin="round">
-          <circle cx="80" cy="100" r="42" />
-          <circle cx="122" cy="72" r="46" />
-          <circle cx="162" cy="104" r="40" />
-          <circle cx="126" cy="130" r="42" />
-          <circle cx="96" cy="128" r="34" />
-        </g>
-        {/* Redemoinhos internos */}
-        <path
-          d="M84 96 C95 76, 136 74, 148 96 C158 114, 130 134, 108 124"
+      {/* Nuvem de fumaça estilo Jutsu de Naruto (anime/jogos) */}
+      <svg viewBox="0 0 260 220" className="batalha-nuvem-naruto h-52 w-60 drop-shadow-md sm:h-60 sm:w-72" aria-hidden>
+        {/* Anel de impacto / dispersão externa */}
+        <ellipse
+          cx="130"
+          cy="112"
+          rx="108"
+          ry="82"
           fill="none"
           stroke="#ff6a13"
-          strokeWidth="5"
+          strokeWidth="3"
+          strokeDasharray="14 10"
+          opacity="0.55"
+        />
+
+        {/* Puffs menores soltando ao redor (clássico de substituição/invocação) */}
+        <g fill="#ffffff" stroke="#111111" strokeWidth="3.2">
+          <circle cx="38" cy="76" r="14" />
+          <circle cx="222" cy="82" r="13" />
+          <circle cx="48" cy="158" r="12" />
+          <circle cx="212" cy="154" r="15" />
+        </g>
+
+        {/* Massa principal volumosa de fumaça branca/creme com contorno de mangá */}
+        <g fill="#faf8f5" stroke="#111111" strokeWidth="4.2" strokeLinejoin="round">
+          <circle cx="76" cy="112" r="42" />
+          <circle cx="110" cy="70" r="44" />
+          <circle cx="156" cy="74" r="42" />
+          <circle cx="186" cy="114" r="40" />
+          <circle cx="152" cy="148" r="42" />
+          <circle cx="102" cy="146" r="40" />
+          {/* Miolo liso para esconder junções internas */}
+          <circle cx="130" cy="110" r="56" stroke="none" fill="#faf8f5" />
+        </g>
+
+        {/* Sombreamento suave interno de anime */}
+        <path
+          d="M66 138 C86 168, 166 172, 194 138 C172 156, 94 156, 66 138 Z"
+          fill="#e2e8f0"
+          opacity="0.7"
+        />
+
+        {/* Espirais características de fumaça do anime Naruto */}
+        <path
+          d="M84 108 C92 84, 134 80, 144 104 C152 124, 126 142, 108 130 C96 122, 102 104, 118 106"
+          fill="none"
+          stroke="#111111"
+          strokeWidth="4"
           strokeLinecap="round"
         />
         <path
-          d="M96 108 C108 94, 128 94, 134 108"
+          d="M150 94 C162 84, 180 92, 178 108 C176 120, 162 124, 156 116"
           fill="none"
-          stroke="#111111"
-          strokeWidth="3.5"
+          stroke="#ff6a13"
+          strokeWidth="3.8"
           strokeLinecap="round"
         />
+        <path
+          d="M72 122 C64 114, 68 100, 80 100"
+          fill="none"
+          stroke="#94a3b8"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+
         {/* Pente de RAM cômico saindo da nuvem */}
-        <rect x="148" y="42" width="34" height="12" rx="2" transform="rotate(28 148 42)" fill="#ff6a13" stroke="#111" strokeWidth="2.5" />
+        <rect x="164" y="34" width="36" height="12" rx="2" transform="rotate(26 164 34)" fill="#ff6a13" stroke="#111" strokeWidth="2.5" />
       </svg>
     </div>
   );
@@ -672,12 +759,31 @@ export default function BatalhaComputadores() {
 
   return (
     <div className="space-y-8 pb-12">
-      {/* Estilos dedicados das animações cartoon (leves, puramente CSS) */}
+      {/* Estilos dedicados das animações cartoon + Naruto (leves, puramente CSS) */}
       <style>{`
-        @keyframes batalhaSpin {
-          0% { transform: rotate(0deg) scale(0.95); }
-          50% { transform: rotate(180deg) scale(1.06); }
-          100% { transform: rotate(360deg) scale(0.95); }
+        @keyframes batalhaNuvemNaruto {
+          0% { transform: scale(0.9) rotate(-4deg); }
+          25% { transform: scale(1.07) rotate(5deg); }
+          50% { transform: scale(0.96) rotate(-5deg); }
+          75% { transform: scale(1.08) rotate(4deg); }
+          100% { transform: scale(0.9) rotate(-4deg); }
+        }
+        @keyframes batalhaPcShake {
+          0%, 100% { transform: translate(0, 0) rotate(0deg); }
+          20% { transform: translate(-5px, -3px) rotate(-3.5deg); }
+          40% { transform: translate(6px, 2px) rotate(3.5deg); }
+          60% { transform: translate(-5px, 3px) rotate(-2.5deg); }
+          80% { transform: translate(5px, -2px) rotate(2.5deg); }
+        }
+        @keyframes batalhaKunaiVoar {
+          0% { transform: translate(-24px, 16px) rotate(-35deg) scale(0.75); opacity: 0; }
+          25% { opacity: 1; }
+          100% { transform: translate(38px, -34px) rotate(240deg) scale(1.1); opacity: 0; }
+        }
+        @keyframes batalhaShurikenVoar {
+          0% { transform: translate(22px, -14px) rotate(0deg) scale(0.75); opacity: 0; }
+          25% { opacity: 1; }
+          100% { transform: translate(-34px, 28px) rotate(-360deg) scale(1.05); opacity: 0; }
         }
         @keyframes batalhaPop {
           0%, 100% { transform: scale(0.8) rotate(-8deg); opacity: 0.25; }
@@ -689,17 +795,19 @@ export default function BatalhaComputadores() {
           100% { transform: translate(22px, -32px) rotate(220deg); opacity: 0; }
         }
         @keyframes batalhaFumaca {
-          0% { transform: translateY(0) scale(0.8); opacity: 0.75; }
-          100% { transform: translateY(-22px) scale(1.5); opacity: 0; }
+          0% { transform: translateY(4px) scale(0.78); opacity: 0.9; }
+          100% { transform: translateY(-22px) scale(1.35); opacity: 0; }
         }
-        .batalha-nuvem-spin { animation: batalhaSpin 0.85s linear infinite; }
+        .batalha-nuvem-naruto { animation: batalhaNuvemNaruto 0.72s ease-in-out infinite; }
+        .batalha-pc-shake { animation: batalhaPcShake 0.26s ease-in-out infinite; }
+        .batalha-kunai { animation: batalhaKunaiVoar 0.95s ease-out infinite; }
+        .batalha-shuriken { animation: batalhaShurikenVoar 0.85s ease-out 0.22s infinite; }
         .batalha-pop-1 { animation: batalhaPop 0.65s ease-in-out infinite; }
         .batalha-pop-2 { animation: batalhaPop 0.65s ease-in-out 0.18s infinite; }
         .batalha-pop-3 { animation: batalhaPop 0.65s ease-in-out 0.34s infinite; }
         .batalha-pop-4 { animation: batalhaPop 0.65s ease-in-out 0.48s infinite; }
         .batalha-voar-1 { animation: batalhaVoar 0.9s ease-out infinite; }
         .batalha-voar-2 { animation: batalhaVoar 0.95s ease-out 0.2s infinite; }
-        .batalha-voar-3 { animation: batalhaVoar 0.85s ease-out 0.38s infinite; }
         .batalha-voar-4 { animation: batalhaVoar 1.05s ease-out 0.12s infinite; }
         .batalha-fumaca-1 { animation: batalhaFumaca 1.6s ease-out infinite; }
         .batalha-fumaca-2 { animation: batalhaFumaca 1.6s ease-out 0.65s infinite; }
