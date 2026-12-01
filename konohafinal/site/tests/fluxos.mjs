@@ -39,7 +39,9 @@ const ok = (c, m) => {
   const errs = [];
   const p = await b.newPage({ viewport: { width: 1366, height: 860 } });
   p.on('pageerror', e => errs.push('PAGE ' + e.message));
-  p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
+  p.on('console', m => {
+    if (m.type() === 'error') errs.push([m.text().slice(0, 200), m.location().url].filter(Boolean).join(' — '));
+  });
   const hash = () => p.evaluate(() => location.hash);
   const cont = () => p.locator('aside[aria-label="Etapas e resumo da montagem"] .tnum').first().textContent();
 
@@ -55,7 +57,7 @@ const ok = (c, m) => {
   }
   ok((await cont()) === '8/8', 'escolhe 8 peças com avanço automático de etapa');
   ok((await p.locator('.toast-notificacao, [role=status]').count()) >= 0, 'sem aviso ao escolher');
-  ok(await p.locator('header a[href="#montar"] >> text=8/8').isVisible(), 'selo 8/8 no menu');
+  ok(await p.locator('aside button:has-text("Ver resultado")').isEnabled(), 'montagem completa libera o resultado');
 
   await p.click('aside button:has-text("Ver resultado")'); await p.waitForTimeout(400);
   ok((await hash()) === '#resultado', 'vai para o resultado');
@@ -133,7 +135,16 @@ const ok = (c, m) => {
   // quiz via teclado
   await p.goto(U + '#quiz'); await p.waitForTimeout(1200);
   await p.click('main li button >> nth=0'); await p.waitForTimeout(400);
-  for (let i = 0; i < 3; i++) { await p.keyboard.press('a'); await p.keyboard.press('Enter'); await p.waitForTimeout(150); await p.keyboard.press('Enter'); await p.waitForTimeout(250); }
+  const progressoQuiz = p.getByRole('progressbar', { name: 'Progresso do quiz' });
+  const totalQuiz = Number(await progressoQuiz.getAttribute('aria-valuemax'));
+  for (let i = 1; i <= totalQuiz; i++) {
+    await p.getByRole('progressbar', { name: 'Progresso do quiz' }).and(p.locator(`[aria-valuenow="${i}"]`)).waitFor();
+    await p.keyboard.press('a');
+    await p.keyboard.press('Enter');
+    await p.getByRole('button', { name: /Próxima pergunta|Ver meu resultado final/ }).waitFor();
+    await p.keyboard.press('Enter');
+  }
+  await p.getByRole('button', { name: 'Refazer este tema' }).waitFor();
   ok(await p.locator('text=Refazer este tema').isVisible(), 'quiz completo pelo teclado');
 
   // ajuda e atalhos
@@ -160,9 +171,9 @@ const ok = (c, m) => {
   ok(largo === 0, 'celular: nada passa da largura da tela (' + largo + ')');
   await m.click('button:has-text("Menu")'); await m.waitForTimeout(300);
   ok(await m.locator('#mobile-menu').isVisible(), 'celular: menu abre');
-  await m.click(`#mobile-menu a[href="#quiz"]`); await m.waitForTimeout(2000);
+  await m.click(`#mobile-menu a[href="#aprendizado"]`); await m.waitForTimeout(2000);
   const mh = await m.evaluate(() => location.hash), mv = await m.locator('#mobile-menu').count();
-  ok(mh === '#quiz' && mv === 0, 'celular: menu navega e fecha (' + mh + ' / ' + mv + ')');
+  ok(mh === '#aprendizado' && mv === 0, 'celular: menu navega e fecha (' + mh + ' / ' + mv + ')');
   await m.goto(U + '#prontos'); await m.waitForTimeout(1200);
   await m.click('#lista-prontos li:nth-child(2) button:has-text("Personalizar")'); await m.waitForTimeout(700);
   await m.goto(U + '#resultado'); await m.waitForTimeout(800);

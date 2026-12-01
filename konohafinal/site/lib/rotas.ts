@@ -21,7 +21,8 @@ export type Tela =
   | 'equipe'
   | 'jogo'
   | 'estrada-dados'
-  | 'batalha';
+  | 'batalha'
+  | 'circuitos';
 
 export const TELAS: { id: Tela; rotulo: string; titulo: string }[] = [
   { id: 'inicio', rotulo: 'Início', titulo: 'Konoha Hardware' },
@@ -34,6 +35,7 @@ export const TELAS: { id: Tela; rotulo: string; titulo: string }[] = [
   { id: 'jogo', rotulo: 'Mini-game Gabinete', titulo: 'Hardware Quest · Operação Gabinete' },
   { id: 'estrada-dados', rotulo: 'Mini-game Barramentos', titulo: 'Estrada de Dados · A Corrida dos Barramentos' },
   { id: 'batalha', rotulo: 'Batalha de PCs', titulo: 'Batalha de Computadores · Arena Konoha' },
+  { id: 'circuitos', rotulo: 'Mini-game Circuit', titulo: 'Mini-game Circuit' },
   { id: 'montar', rotulo: 'Monte seu PC', titulo: 'Montar seu PC' },
   { id: 'duvidas', rotulo: 'Dúvidas', titulo: 'Dúvidas e glossário' },
   { id: 'prontos', rotulo: 'PCs prontos', titulo: 'PCs prontos' },
@@ -41,7 +43,7 @@ export const TELAS: { id: Tela; rotulo: string; titulo: string }[] = [
 
 /** Verifica se a tela pertence ao ambiente unificado de Aprendizado. */
 export function ehTelaAprendizado(t: Tela): boolean {
-  return t === 'aprendizado' || t === 'aprender' || t === 'quiz' || t === 'jogo' || t === 'estrada-dados' || t === 'batalha';
+  return t === 'aprendizado' || t === 'aprender' || t === 'quiz' || t === 'jogo' || t === 'estrada-dados' || t === 'batalha' || t === 'circuitos';
 }
 
 /** Em qual tela mora cada âncora interna. */
@@ -148,3 +150,5 @@ export function useEfeitosDaRota() {
     return () => window.clearTimeout(id);
   }, [tela, ancora]);
 }
+
+// mini-game-circuit-integrated

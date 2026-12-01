@@ -67,6 +67,11 @@ const PASSOS: Record<Tela, [string, string][]> = {
     ['Missões e gargalos', 'Observe a vazão e evite congestionamento de pacotes entre CPU, RAM e periféricos para concluir os desafios.'],
     ['Recompensas', 'As conquistas, XP e K-Coins ganhos no minigame são salvos automaticamente no seu perfil Konoha.'],
   ],
+  circuitos: [
+    ['Leia o objetivo', 'Confira o que a missão pede antes de começar a montar.'],
+    ['Monte na bancada', 'Adicione componentes, conecte os terminais e alterne os sinais de entrada para testar.'],
+    ['Consulte o apoio', 'O tutorial, as dicas e a tabela-verdade ficam em Apoio à montagem.'],
+  ],
   batalha: [
     ['Escolha os combatentes', 'Selecione um dos 6 duelos prontos ou monte sua própria comparação peça por peça.'],
     ['Assista ao confronto', 'Acompanhe a montagem rápida e aperte BATALHAR para ver quem vence e por quê.'],
