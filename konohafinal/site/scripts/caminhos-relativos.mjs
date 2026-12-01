@@ -3,8 +3,16 @@
  * o CSS gerado aponta as fontes para "_next/static/media/...", caminho que o navegador
  * resolve a partir da pasta do próprio CSS e não encontra. Aqui trocamos por "../media/...".
  */
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
+
+const require = createRequire(import.meta.url);
+execFileSync(process.execPath, [require.resolve('next/dist/bin/next'), 'build'], {
+  env: { ...process.env, RELATIVE_ASSETS: '1' },
+  stdio: 'inherit',
+});
 
 const pasta = join('out', '_next', 'static', 'css');
 let corrigidos = 0;

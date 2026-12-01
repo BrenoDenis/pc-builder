@@ -1,5 +1,8 @@
+import { fileURLToPath } from 'node:url';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingRoot: fileURLToPath(new URL('.', import.meta.url)),
   output: 'export',
   images: { unoptimized: true },
   // Para publicar em subpasta, defina NEXT_PUBLIC_BASE_PATH

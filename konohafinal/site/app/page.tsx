@@ -39,6 +39,7 @@ const TELA = {
   jogo: Aprendizado,
   'estrada-dados': Aprendizado,
   batalha: Aprendizado,
+  circuitos: Aprendizado,
 };
 
 /**
@@ -64,3 +65,5 @@ export default function Page() {
     </>
   );
 }
+
+// mini-game-circuit-integrated

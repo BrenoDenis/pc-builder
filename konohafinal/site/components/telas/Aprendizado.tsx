@@ -32,7 +32,9 @@ const BatalhaComputadores = dynamic(() => import('@/components/telas/BatalhaComp
   loading: () => <CarregandoModulo nome="Batalha de Computadores" />,
 });
 
-export type AbaAprendizado = 'central' | 'desmonte' | 'quiz' | 'jogo' | 'estrada' | 'batalha';
+const CircuitGame = dynamic(() => import('@/components/circuitos/CircuitGame'), { loading: () => <CarregandoModulo nome="Mini-game Circuit" /> });
+
+export type AbaAprendizado = 'central' | 'desmonte' | 'quiz' | 'jogo' | 'estrada' | 'batalha' | 'circuitos';
 
 const ABAS_SECUNDARIAS: { id: AbaAprendizado; hash: string; rotulo: string; resumo: string }[] = [
   { id: 'central', hash: 'aprendizado', rotulo: 'Central de Aprendizado', resumo: 'Visão geral dos módulos' },
@@ -41,9 +43,11 @@ const ABAS_SECUNDARIAS: { id: AbaAprendizado; hash: string; rotulo: string; resu
   { id: 'jogo', hash: 'jogo', rotulo: 'Mini-game Gabinete', resumo: 'Operação Gabinete 2D' },
   { id: 'estrada', hash: 'estrada-dados', rotulo: 'Mini-game Barramentos', resumo: 'Estrada de Dados' },
   { id: 'batalha', hash: 'batalha', rotulo: 'Batalha de PCs', resumo: 'Duelo comparativo de hardware' },
+  { id: 'circuitos', hash: 'circuitos', rotulo: 'Mini-game Circuit', resumo: 'Laboratório de circuitos digitais' },
 ];
 
 function abaDaRota(tela: string, ancora: string): AbaAprendizado {
+  if (tela === 'circuitos' || ancora === 'circuitos') return 'circuitos';
   if (tela === 'quiz' || ancora === 'quiz') return 'quiz';
   if (tela === 'batalha' || ['batalha', 'batalha-pcs', 'batalha-computadores'].includes(ancora)) return 'batalha';
   if (tela === 'estrada-dados' || ancora === 'estrada-dados' || ancora === 'corrida-barramentos') return 'estrada';
@@ -70,6 +74,7 @@ export default function Aprendizado() {
     jogo: abaInicial === 'jogo',
     estrada: abaInicial === 'estrada',
     batalha: abaInicial === 'batalha',
+    circuitos: abaInicial === 'circuitos',
   }));
 
   // Preserva posição de rolagem e estado da cena 3D ao sair e voltar para "Desmonte e Aprenda"
@@ -214,7 +219,7 @@ export default function Aprendizado() {
                     Aprenda hardware <span className="text-gradient">explorando, testando e consertando.</span>
                   </h1>
                   <p className="subtitulo-tela mt-3">
-                    Reunimos as cinco modalidades educacionais da <strong>Konoha Hardware</strong> em um único ambiente. Alterne livremente entre a desmontagem 3D, o Quiz de Arquitetura, os mini-games práticos e a Batalha de Computadores sem perder seu progresso.
+                    Reunimos as seis modalidades educacionais da <strong>Konoha Hardware</strong> em um único ambiente. Alterne livremente entre a desmontagem 3D, o Quiz de Arquitetura, os mini-games práticos e a Batalha de Computadores sem perder seu progresso.
                   </p>
                 </div>
 
@@ -264,7 +269,7 @@ export default function Aprendizado() {
                     <div>
                       <span className="mono block text-[0.64rem] uppercase tracking-wider text-[var(--muted)]">Conquistas</span>
                       <strong className="tnum text-[0.95rem] font-extrabold text-[var(--fg)]">
-                        {conquistasJogo}/8
+                        {conquistasJogo}
                       </strong>
                     </div>
                   </div>
@@ -278,7 +283,7 @@ export default function Aprendizado() {
                 <div>
                   <span className="eyebrow">Escolha sua modalidade</span>
                   <h2 id="titulo-modalidades" className="mt-1 text-[1.35rem] font-extrabold text-[var(--fg)]">
-                    Cinco formas complementares de dominar um PC
+                    Seis formas complementares de dominar um PC
                   </h2>
                 </div>
                 <p className="text-[0.86rem] text-[var(--muted)]">
@@ -417,7 +422,7 @@ export default function Aprendizado() {
                     <div className="mb-3 flex items-center justify-between text-[0.78rem] text-[var(--muted)]">
                       <span>Conquistas de bancada:</span>
                       <strong className="tnum font-semibold text-[var(--fg)]">
-                        {conquistasJogo}/12 desbloqueadas
+                        {Object.keys(progresso.conquistasJogo || {}).filter(id=>!id.startsWith('chakra-')).length} desbloqueadas
                       </strong>
                     </div>
                     <button
@@ -476,7 +481,7 @@ export default function Aprendizado() {
                 </article>
 
                 {/* CARD 5: BATALHA DE COMPUTADORES */}
-                <article className="cartao neon-hover group flex flex-col justify-between p-6 md:col-span-2">
+                <article className="cartao neon-hover group flex flex-col justify-between p-6">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="grid h-12 w-12 place-items-center rounded-2xl border border-[rgba(255,106,19,0.35)] bg-[rgba(255,106,19,0.1)] text-[var(--lilac)]">
@@ -517,6 +522,52 @@ export default function Aprendizado() {
                       className="btn btn-primario w-full sm:w-auto"
                     >
                       {montados.batalha ? 'Voltar à Batalha de PCs →' : 'Entrar na Batalha de PCs →'}
+                    </button>
+                  </div>
+                </article>
+                {/* CARD 6: MINI-GAME CIRCUIT */}
+                <article className="cartao neon-hover group flex flex-col justify-between p-6">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="grid h-12 w-12 place-items-center rounded-2xl border border-[rgba(255,106,19,0.35)] bg-[rgba(255,106,19,0.1)] text-[var(--lilac)]">
+                        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <rect x="6" y="6" width="12" height="12" rx="2" />
+                          <path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3" />
+                          <path d="m13 8-3 4h4l-3 4" />
+                        </svg>
+                      </span>
+                      <span className="mono rounded-full border border-[var(--line)] bg-[var(--ink)] px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[var(--lilac)]">
+                        Módulo 06 · Engenharia Digital
+                      </span>
+                    </div>
+
+                    <h3 className="display mt-5 text-[1.25rem] font-[800] text-[var(--fg)]">
+                      Mini-game Circuit
+                    </h3>
+                    <p className="mt-2.5 text-[0.92rem] leading-relaxed text-[var(--fg2)]">
+                      Monte circuitos digitais em uma bancada interativa, conecte portas lógicas e descubra como a <strong>CPU realiza somas binárias</strong> a partir de sinais de 0 e 1.
+                    </p>
+
+                    <ul className="lista-pontos mt-4 space-y-1.5 text-[0.84rem] text-[var(--fg2)]">
+                      <li>4 missões: lógica combinacional e somadores binários</li>
+                      <li>PCB interativo, tabela-verdade e Sandbox de circuitos</li>
+                      <li>Até 900 XP e conquistas integradas ao perfil Konoha</li>
+                    </ul>
+                  </div>
+
+                  <div className="mt-6 border-t border-[var(--line)] pt-4">
+                    <div className="mb-3 flex items-center justify-between text-[0.78rem] text-[var(--muted)]">
+                      <span>Missões concluídas:</span>
+                      <strong className="tnum font-semibold text-[var(--fg)]">
+                        {[1, 2, 3, 4].filter((fase) => Boolean(progresso.conquistasJogo?.[`chakra-phase-${fase}`])).length}/4
+                      </strong>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => selecionarAba('circuitos')}
+                      className="btn btn-primario w-full"
+                    >
+                      {montados.circuitos ? 'Continuar Mini-game Circuit →' : 'Jogar Mini-game Circuit →'}
                     </button>
                   </div>
                 </article>
@@ -594,6 +645,7 @@ export default function Aprendizado() {
         </div>
       )}
 
+      {montados.circuitos && (<div role="tabpanel" aria-labelledby="tab-aprendizado-circuitos" className={aba === 'circuitos' ? 'block' : 'hidden'}><div className="gutter tela"><div className="mx-auto max-w-[1360px]"><CircuitGame ativo={aba === 'circuitos'} /></div></div></div>)}
       {/* VISÃO 5: BATALHA DE COMPUTADORES (Preservado no DOM após aberto) */}
       {montados.batalha && (
         <div
@@ -611,3 +663,5 @@ export default function Aprendizado() {
     </div>
   );
 }
+
+// mini-game-circuit-integrated

@@ -575,7 +575,7 @@ export function registrarRecompensaJogo(
   const perfil = obterProgressoUsuario(email);
 
   // Anti-duplicação via runId
-  if (dados.runId && perfil.historico?.some((h) => h.id === dados.runId)) {
+  if (dados.runId && (perfil.historico?.some((h) => h.id === dados.runId) || (dados.runId.startsWith('chakra-phase-') && perfil.conquistasJogo?.[dados.runId]))) {
     return {
       xpGanho: 0,
       kcoinsGanhos: 0,
@@ -691,7 +691,12 @@ export function migrarProgressoConvidadoParaGoogle(emailGoogle: string, nome?: s
   perfilGoogle.totalJogos += perfilConvidado.totalJogos;
   perfilGoogle.totalAcertos += perfilConvidado.totalAcertos;
   perfilGoogle.totalPerguntasRespondidas += perfilConvidado.totalPerguntasRespondidas;
-  perfilGoogle.totalXp = (perfilGoogle.totalXp || 0) + (perfilConvidado.totalXp || 0);
+  // As recompensas do Circuit são únicas por perfil, inclusive ao migrar o visitante.
+  const xpCircuitDuplicado = [100, 150, 250, 400].reduce((soma, xp, i) => {
+    const id = `chakra-phase-${i + 1}`;
+    return soma + (perfilGoogle.conquistasJogo?.[id] && perfilConvidado.conquistasJogo?.[id] ? xp : 0);
+  }, 0);
+  perfilGoogle.totalXp = Math.max(0, (perfilGoogle.totalXp || 0) + (perfilConvidado.totalXp || 0) - xpCircuitDuplicado);
   perfilGoogle.kcoins = (perfilGoogle.kcoins || 0) + (perfilConvidado.kcoins || 0);
   perfilGoogle.conquistasJogo = {
     ...(perfilConvidado.conquistasJogo || {}),
